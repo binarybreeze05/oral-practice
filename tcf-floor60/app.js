@@ -38,36 +38,74 @@
     ({ plan: plan, frames: frames, gists: gists, mock: mock })[view]();
   }
 
-  /* ---- plan ---- */
+  /* ---- plan: the whole day until the exam (Flash + this page) ---- */
+  var FLASH = 'https://binarybreeze05.github.io/tcf-cram-drill/flash.html';
+  // [time, what, detail, minutes, where]  where: 'frames' | 'gists' | 'mock:<task>' | 'flash' | null
+  var DAY = [
+    ['13:00', 'Flash · Now 1 + Now 2', 'C2 + C1, then B2: learn + check', 86, 'flash'],
+    ['14:30', 'Frames', 'all 6 tasks: read aloud → first letters → English only', 0, 'frames'],
+    ['15:05', 'Gists', '129 boxes, most listed first', 15, 'gists'],
+    ['15:20', 'Write · Written T3, then Written T1', 'type on the clock, Copy for grading, fix what it says', 45, 'mock:E3'],
+    ['16:05', 'Speak · Oral T3, T2, four T1 questions', 'mic on, Copy for grading', 25, 'mock:T3'],
+    ['16:30', 'Break + food', '', 30, null],
+    ['17:00', 'Flash · Extra B1', 'learn + check', 39, 'flash'],
+    ['17:40', 'Frames · English only', 'once per task', 8, 'frames'],
+    ['17:50', 'Write · Written T2', 'type it, grade it', 25, 'mock:E2'],
+    ['18:15', 'Gists · Again pile', '', 5, 'gists'],
+    ['18:20', 'Speaking mock ×2', 'T1 2 min + T2 5:30 + T3 4:30, mic on, grade', 35, 'mock:T1'],
+    ['19:00', 'Break', '', 30, null],
+    ['19:30', 'Flash · Evening', 'check only, C2 → B2', 56, 'flash'],
+    ['20:30', 'Full writing mock', 'Written T1 + T2 + T3 back to back in 60 min, then grade all three', 75, 'mock:E1'],
+    ['21:45', 'Break', '', 15, null],
+    ['22:00', 'Frames from nothing + Gists', 'frames English only, then the gists you missed', 25, 'frames'],
+    ['22:30', 'Speaking mock ×2', 'mic on, grade', 35, 'mock:T3'],
+    ['23:05', 'Flash · Morning 1 + 2', 'your misses, then the C2 + C1 check', 40, 'flash'],
+    ['23:45', 'Your weakest task', 'two more mocks of the task that graded lowest', 45, 'mock'],
+    ['00:30', 'Frames · English only + Gists · Again pile', '', 20, 'frames'],
+    ['01:00', 'Sleep until 05:00', 'at least these 4 h: today\'s learning settles in sleep, and speaking speed drops first without it', 0, null],
+    ['05:15', 'Warm-up', 'frames English only; T1 opener aloud twice', 15, 'frames'],
+    ['05:30', 'Speaking mock', 'Oral T3 + T2 aloud, mic on', 15, 'mock:T3'],
+    ['05:45', 'Flash · your misses', 'learn + check', 20, 'flash'],
+    ['06:05', 'Write · your weakest written task', 'one last typed mock, graded', 30, 'mock'],
+    ['06:40', 'Gists · Again pile, then rest', 'eat, get ready', 0, 'gists'],
+    ['08:15', 'Leave for the exam', '', 0, null]
+  ];
   function plan() {
-    var fMin = 0, fLeft = 0;
-    TASKS.forEach(function (t) { fMin += frameMin(t); if (!ST.framesDone[t.t]) fLeft += frameMin(t); });
-    var gLeft = Math.max(0, D.boxes.length - ST.gistPos) * gistSec() / 60;
-    var mockMin = 10;
+    var fMin = Math.round(TASKS.reduce(function (a, t) { return a + frameMin(t); }, 0));
+    DAY[1][3] = fMin;
+    ST.day = ST.day || {};
     var pr = D.proof, prLine = '';
     if (pr && pr.n) prLine = '<details><summary>Tested on ' + pr.n + ' real prompts: <b>' + pr.meets + ' meet the floor</b>, ' + pr.close + ' close, ' + pr.below + ' below</summary><p class="soft">Blind graders read answers built only from these frames + gists + plain B1 French, on other prompts of the boxes and one prompt per task with no exam answer.' +
-      (pr.r1 && pr.r1.n ? ' First version: ' + pr.r1.meets + ' meet, ' + pr.r1.close + ' close, ' + pr.r1.below + ' below; misses were lines that did not fit the prompt, now marked optional.' : '') + '</p></details>';
+      (pr.r1 && pr.r1.n ? ' First version: ' + pr.r1.meets + ' meet, ' + pr.r1.close + ' close, ' + pr.r1.below + ' below; misses were lines that did not fit the prompt, now marked optional.' : '') + ' Oral T1 was added after the test.</p></details>';
+    var rows = DAY.map(function (r, i) {
+      var done = !!ST.day[i], go = r[4];
+      return '<div class="dayrow' + (done ? ' done' : '') + '"><button class="tick" data-i="' + i + '" title="Done">' + (done ? '✓' : '') + '</button>' +
+        '<span class="tm">' + r[0] + '</span><span class="m"><b>' + esc(r[1]) + '</b>' + (r[3] ? ' <span class="soft">· ' + r[3] + ' min</span>' : '') +
+        (r[2] ? '<br><span class="soft">' + esc(r[2]) + '</span>' : '') + '</span>' +
+        (go ? (go === 'flash' ? '<a class="go" href="' + FLASH + '">Flash ›</a>' : '<button class="go" data-go="' + go + '">Go ›</button>') : '') + '</div>';
+    }).join('');
     main.innerHTML =
       '<div class="box"><h2>How it works</h2><ol class="rules">' +
       '<li><b>Frames = the level.</b> Learn each task\'s lines word for word. <span class="slot">slots</span> come from the prompt.</li>' +
       '<li><b>Gists = the content.</b> See the prompt, say its gist, check.</li>' +
       '<li><b>Exam:</b> frame lines in order, slots from the prompt, the gist in plain French where it says <i>yours</i>.</li>' +
       '<li><b>Writing:</b> stay about 10 words under the maximum. A slot must fit your story, or leave the line out. Written T3 part 1: never 4 words in a row from a document.</li></ol>' + prLine + '</div>' +
-      step('Today 1', 'Frames', TASKS.length + ' tasks · ' + D.frameWords + ' French words · ' + done() + '/' + TASKS.length + ' done', fLeft, 'frames') +
-      step('Today 2', 'Gists', D.boxes.length + ' boxes, most listed first · ' + Math.min(ST.gistPos, D.boxes.length) + ' seen', gLeft, 'gists') +
-      step('Today 3', 'Mock', '3 prompts, say the whole answer', mockMin, 'mock') +
-      '<div class="box soft"><b>Morning (10 min):</b> Frames → English only, once per task; then Gists → “Again” pile.</div>' +
-      '<p class="soft">Total today ≈ <b>' + Math.round(fMin + D.boxes.length * gistSec() / 60 + mockMin) + ' min</b> (frames at ' + LEARN + ' French words a minute, gists at ' + gistSec().toFixed(0) + ' s each). ' +
-      '<a href="#" id="reset">Reset progress</a></p>';
-    Array.prototype.forEach.call(main.querySelectorAll('.step'), function (b) { b.addEventListener('click', function () { go(b.getAttribute('data-go')); }); });
+      '<div class="box"><h2>Until the exam (times move with your pace)</h2>' + rows + '</div>' +
+      '<p class="soft"><a href="#" id="reset">Reset progress</a></p>';
+    Array.prototype.forEach.call(main.querySelectorAll('.tick'), function (b) {
+      b.addEventListener('click', function () { var i = b.getAttribute('data-i'); ST.day[i] = !ST.day[i]; save(); render(); });
+    });
+    Array.prototype.forEach.call(main.querySelectorAll('button.go'), function (b) {
+      b.addEventListener('click', function () {
+        var g = b.getAttribute('data-go').split(':');
+        if (g[0] === 'mock') { M.task = g[1] || 'any'; M.p = null; }
+        go(g[0]);
+      });
+    });
     document.getElementById('reset').addEventListener('click', function (e) {
       e.preventDefault(); if (!confirm('Reset all progress?')) return;
-      ST = { framesDone: {}, gistPos: 0, gistAgain: [], gistSec: null, mocks: 0 }; save(); render();
+      ST = { framesDone: {}, gistPos: 0, gistAgain: [], gistSec: null, mocks: 0, day: {} }; save(); render();
     });
-  }
-  function done() { return TASKS.filter(function (t) { return ST.framesDone[t.t]; }).length; }
-  function step(w, t, sub, min, v) {
-    return '<button class="step box" data-go="' + v + '"><span class="w">' + w + '</span><span class="m"><span class="t">' + t + '</span><br><span class="soft">' + esc(sub) + '</span></span><span class="g">~' + Math.round(min) + ' min ›</span></button>';
   }
 
   /* ---- frames ---- */
@@ -180,37 +218,116 @@
     if ((e = document.getElementById('g-no'))) e.addEventListener('click', function () { next(false); });
   }
 
-  /* ---- mock ---- */
-  var M = { p: null, shown: false, en: false, end: 0, tick: 0 };
+  /* ---- practice (mock): type or speak on the clock, count, copy for grading ---- */
+  var M = { task: LS.get('mtask', 'any'), p: null, shown: false, en: false, end: 0, tick: 0, rec: null, recOn: false };
+  var LIM = { E1: [60, 120], E2: [120, 150], E3: [120, 180] };
+  var WRITE = { E1: 1, E2: 1, E3: 1 };
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function countLow(s) { return (s || '').trim().split(/[\s  ]+/).filter(function (w) { return /[0-9A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]/.test(w); }).length; }
   function pick() {
-    var P = D.mock, tot = P.reduce(function (a, p) { return a + p.w; }, 0), r = Math.random() * tot;
+    var P = D.mock.filter(function (p) { return M.task === 'any' || p.t === M.task; });
+    var tot = P.reduce(function (a, p) { return a + p.w; }, 0), r = Math.random() * tot;
     for (var i = 0; i < P.length; i++) { r -= P[i].w; if (r <= 0) return P[i]; }
     return P[P.length - 1];
   }
-  function stopTimer() { clearInterval(M.tick); M.tick = 0; }
+  function stopTimer() { clearInterval(M.tick); M.tick = 0; stopRec(); }
+  function stopRec() { M.recOn = false; if (M.rec) { try { M.rec.stop(); } catch (e) {} } }
+  function draftKey(p, part) { return 'draft-' + p.t + '-' + p.n + (part ? '-' + part : ''); }
+  function newPrompt() { stopTimer(); M.p = pick(); M.shown = false; M.en = false; M.end = Date.now() + BYT[M.p.t].clock * 1000; ST.mocks++; save(); render(); window.scrollTo(0, 0); }
+  function boxes_() {
+    if (M.p.t === 'E3') return [['1', 'Partie 1 · both views in your words', 40, 60], ['2', 'Partie 2 · your opinion', 80, 120]];
+    return [['', WRITE[M.p.t] ? 'Your text' : 'What you said (mic, or type it)', 0, 0]];
+  }
+  function answerText() {
+    return boxes_().map(function (b) {
+      var v = LS.get(draftKey(M.p, b[0]), '');
+      return M.p.t === 'E3' ? 'Partie ' + b[0] + '\n' + v : v;
+    }).join('\n\n');
+  }
+  function counts() {
+    var p = M.p, el = document.getElementById('cnt'); if (!el || !WRITE[p.t]) return;
+    var parts = boxes_().map(function (b) { return countLow(LS.get(draftKey(p, b[0]), '')); });
+    var tot = parts.reduce(function (a, n) { return a + n; }, 0), L = LIM[p.t];
+    function tag(n, lo, hi) { return '<b style="color:var(' + (n >= lo && n <= hi ? '--ok' : '--bad') + ')">' + n + '</b>'; }
+    el.innerHTML = (p.t === 'E3' ? 'Partie 1 ' + tag(parts[0], 40, 60) + ' (40–60) · Partie 2 ' + tag(parts[1], 80, 120) + ' (80–120) · ' : '') +
+      'total ' + tag(tot, L[0], L[1]) + ' (' + L[0] + '–' + L[1] + ', aim ≤ ' + (L[1] - 10) + ')';
+  }
+  function gradeText() {
+    var p = M.p, T = BYT[p.t], txt = answerText(), n = countLow(txt.replace(/^Partie [12]$/gm, ''));
+    return 'Grade this TCF Canada ' + T.name + ' answer strictly. Target: NCLC 7 = 10–11/20 (the bottom half of B2).\n' +
+      'Checklist (every item needed, and no disaster):\n' + (D.floor[p.t] || '') + '\n\n' +
+      'Reply in English, short: 1) verdict: meets / close / below; 2) the items missing; 3) up to 3 fixes that matter most, each with the corrected French; 4) every French error, corrected.\n\n' +
+      'Prompt:\n' + p.fr + '\n\n' +
+      (WRITE[p.t] ? 'Answer (' + n + ' words by the TCF count):\n' : 'Answer (speech-to-text transcript of what I said; ignore punctuation and capitals):\n') + txt;
+  }
   function mock() {
-    if (!M.p) {
-      main.innerHTML = '<div class="box"><h2>Mock</h2><p class="soft">A real prompt, picked by how often it is listed. Say the whole answer out loud: frame lines in order, slots from the prompt, the gist in plain French. Writing tasks too (say it, don\'t type it). Then check.</p>' +
-        '<div class="row"><button class="big go" id="m-go">Give me a prompt</button></div><p class="soft">Done tonight: ' + ST.mocks + '</p></div>';
-      document.getElementById('m-go').addEventListener('click', function () { M.p = pick(); M.shown = false; M.end = Date.now() + BYT[M.p.t].clock * 1000; ST.mocks++; save(); render(); });
+    var chips = '<div class="chips">' + ['any'].concat(TASKS.map(function (t) { return t.t; })).map(function (k) {
+      return '<button class="' + (M.task === k ? 'on' : '') + '" data-mt="' + k + '">' + (k === 'any' ? 'Any task' : esc(BYT[k].name)) + '</button>';
+    }).join('') + '</div>';
+    if (!M.p || (M.task !== 'any' && M.p.t !== M.task)) {
+      main.innerHTML = chips + '<div class="box"><h2>Practice</h2><p class="soft">A real prompt, picked by how often it is listed. Writing: type it on the clock and watch the count. Speaking: press 🎙 and talk. Then <b>Copy for grading</b> and paste it into Claude.</p>' +
+        '<div class="row"><button class="big go" id="m-go">Give me a prompt</button></div><p class="soft">Done today: ' + ST.mocks + '</p></div>';
+      wireChips(); document.getElementById('m-go').addEventListener('click', newPrompt);
       return;
     }
-    var p = M.p, T = BYT[p.t], b = p.box ? BOX[p.box] : null;
-    main.innerHTML = '<div class="card"><div class="cue"><span class="lv">' + esc(p.t) + '</span>' + esc(T.name) + ' · n°' + p.n + ' · <span class="timer" id="clock"></span></div>' +
-      '<div class="fr" style="white-space:pre-wrap">' + esc(p.fr) + '</div>' + (M.en ? '<div class="en" style="white-space:pre-wrap">' + esc(p.en) + '</div>' : '') +
-      '<div class="chips"><button id="m-en">' + (M.en ? 'Hide' : 'Show') + ' English</button>' +
-      (D.sell[p.t] ? '<a class="soft" href="http://127.0.0.1:8791/' + D.sell[p.t] + '#' + p.n + '" target="_blank" rel="noopener">exam answer on your 8791 app ›</a>' : '') + '</div></div>' +
-      (M.shown ? '<div class="box"><h2>Gist</h2>' + (b ? '<div class="gist" style="margin:0">' + esc(b.gist) + '</div><div>' + b.keys.map(function (k) { return '<span class="key">' + esc(k) + '</span>'; }).join('') + '</div>' : '<div class="soft">' + (p.t === 'T2' ? 'Oral T2: ask about every topic the card lists.' : 'No gist: say simple content that answers the prompt.') + '</div>') + '</div>' +
-        '<div class="box"><h2>Frame · ' + esc(T.name) + '</h2>' + readList(T).replace(/<div class="row">.*<\/div>$/, '') + '</div>' : '') +
-      '<div class="row">' + (M.shown ? '' : '<button class="big go" id="m-show">Check: frame + gist</button>') + '<button class="big" id="m-next">Next prompt</button></div>';
+    var p = M.p, T = BYT[p.t], b = p.box ? BOX[p.box] : null, ans = D.answers[p.ans];
+    var boxesHtml = boxes_().map(function (bx) {
+      return '<div class="soft" style="margin-top:8px">' + esc(bx[1]) + '</div><textarea data-part="' + bx[0] + '" rows="' + (WRITE[p.t] ? 7 : 5) + '" spellcheck="false">' + esc(LS.get(draftKey(p, bx[0]), '')) + '</textarea>';
+    }).join('');
+    main.innerHTML = chips + '<div class="card"><div class="cue"><span class="lv">' + esc(p.t) + '</span>' + esc(T.name) + ' · n°' + p.n + ' · <span class="timer" id="clock"></span></div>' +
+      '<div class="fr" style="white-space:pre-wrap">' + esc(p.fr).replace(/ (Document [12]) /g, '\n\n<b>$1</b>\n') + '</div>' + (M.en ? '<div class="en" style="white-space:pre-wrap">' + esc(p.en).replace(/ (Document [12]) /g, '\n\n<b>$1</b>\n') + '</div>' : '') +
+      '<div class="chips"><button id="m-en">' + (M.en ? 'Hide' : 'Show') + ' English</button></div>' +
+      boxesHtml + '<div class="soft" id="cnt"></div><span class="soft" id="interim"></span>' +
+      '<div class="row">' + (!WRITE[p.t] && SR ? '<button class="big" id="m-mic">🎙 ' + (M.recOn ? 'Stop' : 'Speak') + '</button>' : '') +
+      '<button class="big go" id="m-copy">Copy for grading</button></div></div>' +
+      (M.shown ? '<div class="box"><h2>Gist</h2>' + (b ? '<div class="gist" style="margin:0">' + esc(b.gist) + '</div><div>' + b.keys.map(function (k) { return '<span class="key">' + esc(k) + '</span>'; }).join('') + '</div>'
+          : '<div class="soft">' + (p.t === 'T2' ? 'Oral T2: ask about every topic the card lists.' : p.t === 'T1' ? 'Oral T1: your own facts, plus a reason or an example.' : 'No gist: simple content that answers the prompt.') + '</div>') + '</div>' +
+        '<div class="box"><h2>Frame · ' + esc(T.name) + '</h2>' + readList(T).replace(/<div class="row">.*<\/div>$/, '') + '</div>' +
+        (ans ? '<details class="box"><summary>Your exam answer' + (p.first !== p.n ? ' for this box (written for n°' + p.first + ')' : '') + '</summary>' +
+          ans.map(function (q) { return '<div class="line"><div class="fr" style="font-size:16px">' + (q.who === 'examiner' ? '<i>Examinateur : </i>' : '') + esc(q.fr) + '</div><div class="en">' + esc(q.en) + '</div></div>'; }).join('') + '</details>' : '')
+        : '') +
+      '<div class="row">' + (M.shown ? '' : '<button class="big" id="m-show">Check: frame + gist</button>') + '<button class="big" id="m-next">Next prompt</button></div>';
+    wireChips();
     document.getElementById('m-en').addEventListener('click', function () { M.en = !M.en; render(); });
+    Array.prototype.forEach.call(main.querySelectorAll('textarea'), function (ta) {
+      ta.addEventListener('input', function () { LS.set(draftKey(p, ta.getAttribute('data-part')), ta.value); counts(); });
+    });
+    counts();
     var e;
-    if ((e = document.getElementById('m-show'))) e.addEventListener('click', function () { M.shown = true; render(); });
-    document.getElementById('m-next').addEventListener('click', function () { M.p = pick(); M.shown = false; M.en = false; M.end = Date.now() + BYT[M.p.t].clock * 1000; ST.mocks++; save(); render(); window.scrollTo(0, 0); });
-    stopTimer();
+    if ((e = document.getElementById('m-show'))) e.addEventListener('click', function () { M.shown = true; stopRec(); render(); });
+    document.getElementById('m-next').addEventListener('click', newPrompt);
+    document.getElementById('m-copy').addEventListener('click', function () {
+      var t = gradeText(), btn = this;
+      function ok() { btn.textContent = 'Copied ✓ paste it into Claude'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+      function fallback() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (x) {} ta.remove(); }
+    });
+    if ((e = document.getElementById('m-mic'))) e.addEventListener('click', function () { if (M.recOn) { stopRec(); render(); } else startRec(); });
+    clearInterval(M.tick);
     var clock = document.getElementById('clock');
-    function tick() { var s = Math.max(0, Math.round((M.end - Date.now()) / 1000)); clock.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+    function tick() { var s = Math.round((M.end - Date.now()) / 1000), a = Math.abs(s); clock.textContent = (s < 0 ? '+' : '') + Math.floor(a / 60) + ':' + ('0' + a % 60).slice(-2); clock.style.color = s < 0 ? 'var(--bad)' : ''; }
     tick(); M.tick = setInterval(tick, 500);
+  }
+  function wireChips() {
+    Array.prototype.forEach.call(main.querySelectorAll('[data-mt]'), function (b) {
+      b.addEventListener('click', function () { M.task = b.getAttribute('data-mt'); LS.set('mtask', M.task); stopTimer(); M.p = null; render(); });
+    });
+  }
+  function startRec() {
+    if (!SR) return;
+    var p = M.p, key = draftKey(p, '');
+    var rec = new SR(); rec.lang = 'fr-FR'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = function (ev) {
+      var fin = '', inter = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++) { if (ev.results[i].isFinal) fin += ev.results[i][0].transcript; else inter += ev.results[i][0].transcript; }
+      if (fin) { var v = (LS.get(key, '') + ' ' + fin).trim(); LS.set(key, v); var ta = main.querySelector('textarea'); if (ta) ta.value = v; }
+      var it = document.getElementById('interim'); if (it) it.textContent = inter;
+    };
+    rec.onend = function () { if (M.recOn && M.p === p) { try { rec.start(); } catch (x) {} } };
+    rec.onerror = function (ev) { if (ev.error === 'not-allowed') { M.recOn = false; alert('Microphone blocked: allow it for this site, or type what you said.'); render(); } };
+    M.rec = rec; M.recOn = true;
+    try { rec.start(); } catch (x) {}
+    var btn = document.getElementById('m-mic'); if (btn) btn.textContent = '🎙 Stop';
   }
 
   render();
