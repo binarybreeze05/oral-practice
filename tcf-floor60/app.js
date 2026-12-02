@@ -42,23 +42,23 @@
   var FLASH = 'https://binarybreeze05.github.io/tcf-cram-drill/flash.html';
   // [time, what, detail, minutes, where]  where: 'frames' | 'gists' | 'mock:<task>' | 'flash' | null
   var DAY = [
-    ['17:45', 'Flash · Now 1 + Now 2', 'C2 + C1, then B2: learn + check', 86, 'flash'],
+    ['17:45', 'Flash · Now', 'Listening tab: sections 5 → 2; Reading tab: sections 4 → 3. Learn + check', 86, 'flash'],
     ['19:15', 'Food', '', 20, null],
     ['19:35', 'Frames', 'all 6 tasks: read aloud → first letters → English only', 0, 'frames'],
     ['20:10', 'Gists', '129 boxes, most listed first', 15, 'gists'],
     ['20:25', 'Write · Written T3', 'type it on the 25-min clock, Copy for grading, fix what it says', 35, 'mock:E3'],
     ['21:00', 'Speak · Oral T3, T2, four T1 questions', 'mic on; grade the weakest one', 25, 'mock:T3'],
     ['21:25', 'Break', '', 5, null],
-    ['21:30', 'Flash · Evening', 'check only, C2 → B2', 56, 'flash'],
+    ['21:30', 'Flash · Evening', 'check only, both tabs', 56, 'flash'],
     ['22:30', 'Full writing mock', 'Written T1 + T2 + T3 back to back in 60 min, then grade all three', 75, 'mock:E1'],
     ['23:45', 'Break', '', 10, null],
     ['23:55', 'Speaking mock ×2', 'T1 2 min + T2 5:30 + T3 4:30, mic on; grade the weaker one', 30, 'mock:T1'],
-    ['00:25', 'Flash · Night', 'your misses: learn + check, right before sleep', 20, 'flash'],
+    ['00:25', 'Flash · Night', 'your misses, both tabs: learn + check, right before sleep', 20, 'flash'],
     ['00:45', 'Your weakest task', 'one more mock of the task that graded lowest', 30, 'mock'],
     ['01:15', 'Frames · English only + Gists · Again pile', '', 15, 'frames'],
     ['01:30', 'Sleep until 05:30', 'at least these 4 h: tonight\'s learning settles in sleep, and speaking speed drops first without it', 0, null],
     ['05:30', 'Warm-up', 'water; frames English only; T1 opener aloud twice', 20, 'frames'],
-    ['05:50', 'Flash · Morning', 'C2 + C1 check, then your misses again', 30, 'flash'],
+    ['05:50', 'Flash · Morning', 'check listening 4–5 and reading 4, then your misses again', 30, 'flash'],
     ['06:20', 'Speaking mock', 'Oral T3 + T2 aloud, mic on', 15, 'mock:T3'],
     ['06:35', 'Write · your weakest written task', 'one typed mock, then Check: frame + gist', 30, 'mock'],
     ['07:05', 'Gists · Again pile, then eat and get ready', '', 0, 'gists'],
@@ -84,7 +84,7 @@
       '<li><b>Gists = the content.</b> See the prompt, say its gist, check.</li>' +
       '<li><b>Exam:</b> frame lines in order, slots from the prompt, the gist in plain French where it says <i>yours</i>.</li>' +
       '<li><b>Writing:</b> stay about 10 words under the maximum. A slot must fit your story, or leave the line out. Written T3 part 1: never 4 words in a row from a document.</li></ol>' + prLine + '</div>' +
-      '<div class="box"><h2>Until the exam (times move with your pace)</h2><p class="soft">Re-timed for a 17:45 start. Cut: Flash B1 (only if you are ahead), separate Written T1 and T2 practice (the full mock covers them), most breaks. Grade one answer per session; check the rest against the frame.</p>' + rows + '</div>' +
+      '<div class="box"><h2>Until the exam (times move with your pace)</h2><p class="soft">Re-timed for a 17:45 start. Cut: Flash Extra sections (only if you are ahead), separate Written T1 and T2 practice (the full mock covers them), most breaks. Grade one answer per session; check the rest against the frame.</p>' + rows + '</div>' +
       '<p class="soft"><a href="#" id="reset">Reset progress</a></p>';
     Array.prototype.forEach.call(main.querySelectorAll('.tick'), function (b) {
       b.addEventListener('click', function () { var i = b.getAttribute('data-i'); ST.d2[i] = !ST.d2[i]; save(); render(); });
