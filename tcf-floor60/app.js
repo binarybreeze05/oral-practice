@@ -76,7 +76,7 @@
     ST.day = ST.day || {};
     var pr = D.proof, prLine = '';
     if (pr && pr.n) prLine = '<details><summary>Tested on ' + pr.n + ' real prompts: <b>' + pr.meets + ' meet the floor</b>, ' + pr.close + ' close, ' + pr.below + ' below</summary><p class="soft">Blind graders read answers built only from these frames + gists + plain B1 French, on other prompts of the boxes and one prompt per task with no exam answer.' +
-      (pr.r1 && pr.r1.n ? ' First version: ' + pr.r1.meets + ' meet, ' + pr.r1.close + ' close, ' + pr.r1.below + ' below; misses were lines that did not fit the prompt, now marked optional.' : '') + ' Oral T1 was added after the test.</p></details>';
+      (pr.r1 && pr.r1.n ? ' First version: ' + pr.r1.meets + ' meet, ' + pr.r1.close + ' close, ' + pr.r1.below + ' below; misses were lines that did not fit the prompt, now marked optional.' : '') + ' Oral T1 is 3 whole mock interviews.</p></details>';
     var rows = DAY.map(function (r, i) {
       var done = !!ST.day[i], go = r[4];
       return '<div class="dayrow' + (done ? ' done' : '') + '"><button class="tick" data-i="' + i + '" title="Done">' + (done ? '✓' : '') + '</button>' +
