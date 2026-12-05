@@ -10,8 +10,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 :root {
-  --bg: #f6f7f9; --card: #ffffff; --ink: #1b1f2a; --soft: #5b6273; --faint: #8a93a0; --rule: #d9dee8;
-  --accent: #2b4aa0; --accent-soft: #e2e8f8; --acc: #ffe9a3; --miss: #ffd6d6; --miss-ink: #9b1c1c; --good: #1f7a4a;
+  color-scheme: dark;
+  --bg: #12151c; --card: #1b2029; --ink: #e6e9ef; --soft: #a7afbf; --faint: #7f889a; --rule: #2e3542;
+  --accent: #8fa8ff; --accent-soft: #26304a; --btn: #3b57c0; --acc: #5c4b10; --miss: #4d1f24; --miss-ink: #ff9d9d;
+  --good: #6fd69b; --field: #141922;
   --f-text: "Literata", Georgia, serif; --f-ui: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -20,9 +22,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(-
 h1 { font-size: 24px; margin: 0 0 4px; }
 .sub { color: var(--soft); margin-bottom: 16px; }
 a { color: var(--accent); }
-button { font: 600 15px var(--f-ui); border-radius: 8px; border: 1px solid var(--rule); background: #fff; color: var(--ink);
+button { font: 600 15px var(--f-ui); border-radius: 8px; border: 1px solid var(--rule); background: #232937; color: var(--ink);
   padding: 8px 14px; cursor: pointer; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary { background: var(--btn); border-color: var(--btn); color: #fff; }
 button.link { border: 0; background: none; color: var(--accent); padding: 4px 6px; font-weight: 500; }
 button:disabled { opacity: .45; cursor: default; }
 .box { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; margin: 12px 0; }
@@ -39,10 +41,10 @@ table.list td { padding: 9px 6px; border-top: 1px solid var(--rule); vertical-al
 table.list td.n { color: var(--faint); width: 26px; text-align: right; }
 table.list .pr { font-size: 14px; }
 table.list .meta { color: var(--faint); font-size: 12.5px; }
-.chip { display: inline-block; font-size: 12.5px; padding: 2px 8px; border-radius: 99px; background: #eef0f4; color: var(--soft);
+.chip { display: inline-block; font-size: 12.5px; padding: 2px 8px; border-radius: 99px; background: #262c38; color: var(--soft);
   white-space: nowrap; }
-.chip.due { background: #fde2c8; color: #8a3b00; }
-.chip.ok { background: #dcf1e4; color: var(--good); }
+.chip.due { background: #4a3015; color: #ffc58a; }
+.chip.ok { background: #183a28; color: var(--good); }
 .chip.run { background: var(--accent-soft); color: var(--accent); }
 .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
 .top .title { font-weight: 700; font-size: 17px; }
@@ -53,9 +55,9 @@ table.list .meta { color: var(--faint); font-size: 12.5px; }
 .en { color: var(--soft); font-size: 15.5px; margin: 0 0 8px; }
 .en.big { font-size: 17px; color: var(--ink); }
 .fr { font: 19px/1.6 var(--f-text); }
-.cue { font: 20px/1.6 var(--f-text); letter-spacing: .04em; color: #39415a; margin: 4px 0 10px; }
+.cue { font: 20px/1.6 var(--f-text); letter-spacing: .04em; color: #c3cad8; margin: 4px 0 10px; }
 textarea { width: 100%; min-height: 96px; font: 18px/1.55 var(--f-text); padding: 10px 12px; border-radius: 8px;
-  border: 1px solid var(--rule); resize: vertical; background: #fff; color: var(--ink); }
+  border: 1px solid var(--rule); resize: vertical; background: var(--field); color: var(--ink); }
 textarea.tall { min-height: 340px; }
 textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
 .accents { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
@@ -65,7 +67,7 @@ textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--acce
 .acc { background: var(--acc); border-radius: 3px; }
 .miss { background: var(--miss); color: var(--miss-ink); border-radius: 3px; text-decoration: underline; }
 .extra { color: var(--miss-ink); text-decoration: line-through; }
-.res { margin: 8px 0; padding: 8px 10px; border-left: 4px solid var(--good); background: #fbfcfd; }
+.res { margin: 8px 0; padding: 8px 10px; border-left: 4px solid var(--good); background: #161b24; }
 .res.bad { border-left-color: var(--miss-ink); }
 .res .yt { color: var(--soft); font-size: 14px; margin-top: 4px; }
 .score { font-size: 17px; font-weight: 700; }
@@ -77,7 +79,7 @@ textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--acce
 .outline { margin: 6px 0 10px; padding-left: 20px; color: var(--soft); }
 .outline li.pstart { margin-top: 10px; }
 .foot { margin-top: 26px; color: var(--faint); font-size: 13px; }
-.bar { height: 6px; background: #e6e9ef; border-radius: 3px; overflow: hidden; margin: 8px 0 2px; }
+.bar { height: 6px; background: #2a303c; border-radius: 3px; overflow: hidden; margin: 8px 0 2px; }
 .bar i { display: block; height: 100%; background: var(--accent); }
 </style>
 </head>
