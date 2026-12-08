@@ -105,18 +105,20 @@ try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { S = null;
 if (!S || !S.a) S = { a: {}, run: null, days: {} };
 if (S.run && !BY[S.run.id]) S.run = null;
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
-// 2026-12-08: the combined page's first visit takes over the progress of the old Section A and B pages
-if ((DATA.meta.import || []).length && !localStorage.getItem(KEY)) {
+// 2026-12-08: the combined page takes over the progress of the old Section A and B pages, also for answers that
+// arrive later (a card with no progress here gets its old progress); the minutes per day only on the first visit
+if ((DATA.meta.import || []).length) {
+  const first = !localStorage.getItem(KEY); let changed = false;
   DATA.meta.import.forEach(k => {
     let o = null; try { o = JSON.parse(localStorage.getItem(k)); } catch (e) { o = null; }
     if (!o || !o.a) return;
     Object.keys(o.a).forEach(oid => {              // old id EA-16-71 = prompts EA/16 and EA/71
       const sec = oid.slice(0, 2), nums = oid.split('-').slice(1);
-      CARDS.forEach(c => { if (!S.a[c.id] && c.keys.some(x => x.slice(0, 2) === sec && nums.includes(x.split('/')[1]))) S.a[c.id] = o.a[oid]; });
+      CARDS.forEach(c => { if ((!S.a[c.id] || !S.a[c.id].r) && o.a[oid].r && c.keys.some(x => x.slice(0, 2) === sec && nums.includes(x.split('/')[1]))) { S.a[c.id] = o.a[oid]; changed = true; } });
     });
-    Object.keys(o.days || {}).forEach(d => { S.days[d] = (S.days[d] || 0) + o.days[d]; });
+    if (first) Object.keys(o.days || {}).forEach(d => { S.days[d] = (S.days[d] || 0) + o.days[d]; });
   });
-  save();
+  if (first || changed) save();
 }
 const st = id => S.a[id] || (S.a[id] = { r: 0, due: null, learnMs: 0, relMs: 0, hist: [] });
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
