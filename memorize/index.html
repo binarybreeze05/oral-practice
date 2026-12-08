@@ -39,6 +39,10 @@ details .why p { margin: 8px 0; }
 table.list { width: 100%; border-collapse: collapse; }
 table.list td { padding: 9px 6px; border-top: 1px solid var(--rule); vertical-align: top; }
 table.list td.n { color: var(--faint); width: 26px; text-align: right; }
+table.list tr.sec td { border-top: 0; padding: 18px 6px 6px; font-size: 15px; font-weight: 600; }
+table.list tr.sec:first-child td { padding-top: 4px; }
+table.list tr.sec td span { font-weight: 400; color: var(--faint); font-size: 13px; }
+table.list tr.sec + tr td { border-top: 2px solid var(--rule); }
 table.list .pr { font-size: 14px; }
 table.list .meta { color: var(--faint); font-size: 12.5px; }
 .chip { display: inline-block; font-size: 12.5px; padding: 2px 8px; border-radius: 99px; background: #262c38; color: var(--soft);
@@ -242,8 +246,16 @@ function viewList() {
   <p><b>Most useful first.</b> The order counts how many ${M.section} prompts each answer helps: its own, the prompts with the same answer, and the boxes refilled from it on ${M.refill}.${M.pool !== 'EA' ? ' A sentence you already learned word for word in another letter (greeting, thanks, sign-off) starts at English only.' : ''} Left out: memory palaces, which shine for lists of unrelated things; ${M.pool === 'EB' ? 'your letters share one frame and each argument leads to the next' : M.pool === 'ALL' ? 'your stories already have a plot, and your letters share one frame' : 'your answers are stories whose plot already gives the order'}.</p>
   </div></details></div>
   <div class="box"><table class="list">`;
-  CARDS.forEach((c, i) => { const s = status(c);
-    h += `<tr><td class="n">${i + 1}</td><td><div class="pr"><b>${esc(name(c))}</b> · ${esc(c.prompts[0].en)}</div>
+  const SECN = { EA: ['Section A', 'continue the news story'], EB: ['Section B', 'letter to the newspaper'] };
+  const secs = [...new Set(CARDS.map(c => c.keys[0].slice(0, 2)))];
+  let last = null, k = 0;
+  CARDS.forEach((c, i) => { const s = status(c), sec = c.keys[0].slice(0, 2);
+    if (secs.length > 1 && sec !== last) {        // 2026-12-08: Section A and Section B apart on the combined page
+      last = sec; k = 0; const n = CARDS.filter(x => x.keys[0].slice(0, 2) === sec).length;
+      h += `<tr class="sec"><td colspan="3">${SECN[sec][0]} <span>· ${SECN[sec][1]} · ${n} ${n === 1 ? 'answer' : 'answers'}</span></td></tr>`;
+    }
+    k++;
+    h += `<tr><td class="n">${secs.length > 1 ? k : i + 1}</td><td><div class="pr"><b>${esc(name(c))}</b> · ${esc(c.prompts[0].en)}</div>
     <div class="meta">helps ${c.helps.length} prompts · ${c.words} words · ${c.S.length} sentences</div></td>
     <td style="text-align:right"><span class="chip ${s.cls}">${esc(s.txt)}</span><br>
     <button class="link" data-act="open" data-id="${c.id}">${S.run && S.run.id === c.id ? 'continue' : { learn: 'learn', relearn: 'relearn', extra: 'recall' }[kindFor(c)]}</button></td></tr>`; });
