@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none';">
+<title>Memorize · Writing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #12151c; --card: #1b2029; --ink: #e6e9ef; --soft: #a7afbf; --faint: #7f889a; --rule: #2e3542;
+  --accent: #8fa8ff; --accent-soft: #26304a; --btn: #3b57c0; --acc: #5c4b10; --miss: #4d1f24; --miss-ink: #ff9d9d;
+  --good: #6fd69b; --field: #141922;
+  --f-text: "Literata", Georgia, serif; --f-ui: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-ui); }
+.wrap { max-width: 880px; margin: 0 auto; padding: 22px 18px 80px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+.sub { color: var(--soft); margin-bottom: 16px; }
+a { color: var(--accent); }
+button { font: 600 15px var(--f-ui); border-radius: 8px; border: 1px solid var(--rule); background: #232937; color: var(--ink);
+  padding: 8px 14px; cursor: pointer; }
+button.primary { background: var(--btn); border-color: var(--btn); color: #fff; }
+button.link { border: 0; background: none; color: var(--accent); padding: 4px 6px; font-weight: 500; }
+button:disabled { opacity: .45; cursor: default; }
+.box { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; margin: 12px 0; }
+.next { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.next .what { flex: 1; min-width: 220px; }
+.next .what b { font-size: 17px; }
+.stats { display: flex; gap: 22px; flex-wrap: wrap; color: var(--soft); margin-top: 10px; font-size: 14px; }
+.stats b { color: var(--ink); }
+ol.plan { margin: 6px 0 0 0; padding-left: 20px; } ol.plan li { margin: 3px 0; }
+details { margin: 10px 0; } summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+details .why p { margin: 8px 0; }
+table.list { width: 100%; border-collapse: collapse; }
+table.list td { padding: 9px 6px; border-top: 1px solid var(--rule); vertical-align: top; }
+table.list td.n { color: var(--faint); width: 26px; text-align: right; }
+table.list .pr { font-size: 14px; }
+table.list .meta { color: var(--faint); font-size: 12.5px; }
+.chip { display: inline-block; font-size: 12.5px; padding: 2px 8px; border-radius: 99px; background: #262c38; color: var(--soft);
+  white-space: nowrap; }
+.chip.due { background: #4a3015; color: #ffc58a; }
+.chip.ok { background: #183a28; color: var(--good); }
+.chip.run { background: var(--accent-soft); color: var(--accent); }
+.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.top .title { font-weight: 700; font-size: 17px; }
+.top .step { color: var(--soft); font-size: 14px; }
+.top .sp { flex: 1; }
+.prompt { font-size: 14px; color: var(--soft); }
+.prompt b { color: var(--ink); font-weight: 600; }
+.en { color: var(--soft); font-size: 15.5px; margin: 0 0 8px; }
+.en.big { font-size: 17px; color: var(--ink); }
+.fr { font: 19px/1.6 var(--f-text); }
+.cue { font: 20px/1.6 var(--f-text); letter-spacing: .04em; color: #c3cad8; margin: 4px 0 10px; }
+textarea { width: 100%; min-height: 96px; font: 18px/1.55 var(--f-text); padding: 10px 12px; border-radius: 8px;
+  border: 1px solid var(--rule); resize: vertical; background: var(--field); color: var(--ink); }
+textarea.tall { min-height: 340px; }
+textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.accents { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+.accents button { padding: 3px 9px; font: 500 16px var(--f-text); }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.hint { color: var(--faint); font-size: 13px; }
+.acc { background: var(--acc); border-radius: 3px; }
+.miss { background: var(--miss); color: var(--miss-ink); border-radius: 3px; text-decoration: underline; }
+.extra { color: var(--miss-ink); text-decoration: line-through; }
+.res { margin: 8px 0; padding: 8px 10px; border-left: 4px solid var(--good); background: #161b24; }
+.res.bad { border-left-color: var(--miss-ink); }
+.res .yt { color: var(--soft); font-size: 14px; margin-top: 4px; }
+.score { font-size: 17px; font-weight: 700; }
+.pass { color: var(--good); } .fail { color: var(--miss-ink); }
+.side { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+.side .en { margin: 0; } .side .fr { font-size: 17px; }
+.side .gap { grid-column: 1 / -1; height: 6px; }
+@media (max-width: 700px) { .side { grid-template-columns: 1fr; } .side .gap { height: 2px; } }
+.outline { margin: 6px 0 10px; padding-left: 20px; color: var(--soft); }
+.outline li.pstart { margin-top: 10px; }
+.foot { margin-top: 26px; color: var(--faint); font-size: 13px; }
+.bar { height: 6px; background: #2a303c; border-radius: 3px; overflow: hidden; margin: 8px 0 2px; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+'use strict';
+const DATA = {"meta": {"built": "2026-12-08", "prompts_total": 145, "helps_union": 48, "answers": 6, "pool": "ALL", "title": "Memorize · Writing", "section": "Section A and B", "noun": "answers", "key": "memorize.v1", "refill": "24 Nov (A) and 6 Dec (B)", "import": ["memorizeA.v1", "memorizeB.v1"], "tdate": "5 Dec"}, "cards": [{"id": "EA-41", "keys": ["EA/41"], "prompts": [{"n": 41, "en": "A 31-year-old man was found in a sporting-goods store after entering through the roof during the night. When the police arrived, he was busy reading the store's product literature.", "fr": "Un homme de 31 ans a été découvert dans un magasin de sport après avoir pénétré par le toit durant la nuit. À l’arrivée des policiers, il était occupé à lire les articles du magasin."}], "helps": [15, 17, 18, 24, 27, 29, 32, 37, 39, 41, 42, 43, 45, 48, 50, 59, 62, 72], "est": 30, "words": 150, "paras": [[{"en": "Sitting on the floor, his face streaked with tears, he would not look up even when the police called out to him.", "fr": "Assis par terre, des traces de larmes sur le visage, il refusait de lever les yeux, même quand les policiers l'appelaient."}, {"en": "It took a lot of effort and repeated demands from the police to finally get him to speak.", "fr": "Les policiers ont dû faire beaucoup d'efforts et insister à plusieurs reprises pour qu'il finisse par parler."}], [{"en": "As it turned out, the brochure he was reading was the very same one he had been reading thirteen years earlier, when a young woman had come over to talk to him, the woman who would later become his wife.", "fr": "Il s'est avéré que la brochure qu'il lisait était celle-là même qu'il lisait treize ans plus tôt, quand une jeune femme était venue lui parler, celle qui deviendrait plus tard son épouse."}, {"en": "Back then, they would sneak into the store at night to escape their toxic parents, using the same secret entrance in the roof that the man had just used.", "fr": "À l'époque, ils se faufilaient la nuit dans le magasin pour échapper à leurs parents toxiques, en passant par le toit, par ce même passage secret que l'homme venait d'emprunter."}], [{"en": "\"We have released him.", "fr": "« Nous l'avons relâché."}, {"en": "Nothing was stolen, and we have concluded that no crime was committed,\" said one of the police officers.", "fr": "Rien n'a été volé et nous avons conclu qu'il n'y avait eu aucune infraction », a déclaré l'un des policiers."}, {"en": "\"It's a rather sad story.", "fr": "« C'est une histoire plutôt triste."}, {"en": "His wife had passed away only recently, and all he wanted was to relive the day they first met.\"", "fr": "Sa femme était décédée tout récemment, et tout ce qu'il voulait, c'était revivre le jour de leur première rencontre. »"}]]}, {"id": "EA-9", "keys": ["EA/9"], "prompts": [{"n": 9, "en": "During his daughter's monthly visit, a prisoner attempted to escape in an original way. Unfortunately, nothing went as planned…", "fr": "Lors de la visite mensuelle de la fille, un prisonnier a tenté de s’évader d’une manière originale. Malheureusement, rien ne s’est passé comme prévu…"}], "helps": [9, 11, 18, 21, 23, 24, 29, 46, 50, 55, 56, 58, 68, 72], "est": 28, "words": 181, "paras": [[{"en": "The plan was for the prisoner's daughter, Léa, to slip a newly invented device into her father's hand.", "fr": "Le plan prévoyait que la fille du prisonnier, Léa, glisserait dans la main de son père un appareil qu'on venait d'inventer."}, {"en": "The device was supposed to jam all nearby electronic devices, rendering them useless.", "fr": "Ce dispositif était censé brouiller tous les appareils électroniques à proximité et les rendre inutilisables."}, {"en": "This would mean that the security cameras, the guards' tasers, and their walkie-talkies would all stop working just long enough for the prisoner to walk out unnoticed.", "fr": "Cela voulait dire que les caméras de surveillance, les tasers des gardiens et leurs talkies-walkies cesseraient tous de fonctionner juste assez longtemps pour que le prisonnier sorte sans se faire remarquer."}, {"en": "Having designed the device herself, Léa was confident that it would work.", "fr": "Ayant conçu elle-même l'appareil, Léa était sûre qu'il fonctionnerait."}], [{"en": "What happened in reality could not have been further from the plan.", "fr": "La réalité a été à mille lieues de ce qui était prévu."}, {"en": "Not only was Léa caught handing her father the device, but when they tried to use it as a last resort to escape, it made a loud noise that echoed throughout the prison, attracting the attention of every guard on duty.", "fr": "Non seulement Léa s'est fait prendre en train de remettre l'appareil à son père, mais quand ils ont essayé de s'en servir en dernier recours pour s'évader, le dispositif a émis un grand bruit qui a résonné dans toute la prison, attirant l'attention de tous les gardiens en service."}], [{"en": "\"Although the attempt failed, we will take serious measures to ensure that this does not happen again,\" said the prison director.", "fr": "« Bien que la tentative ait échoué, nous allons prendre des mesures sérieuses pour que cela ne se reproduise plus », a déclaré le directeur de la prison."}], [{"en": "Needless to say, the prisoner can now spend a lot more time with his daughter.", "fr": "Inutile de dire que le prisonnier peut désormais passer beaucoup plus de temps avec sa fille."}]]}, {"id": "EA-22", "keys": ["EA/22"], "prompts": [{"n": 22, "en": "30 minutes before landing at Bait airport (Indonesia), the plane's passengers were informed of a change of destination owing to an unusual event.", "fr": "30 minutes avant l’atterrissage à l’aéroport de Bait (Indonésie), les passagers de l’avion ont été informés d’un changement de destination en raison d’un événement inhabituel."}], "helps": [15, 20, 21, 22, 23, 40, 45, 47, 55, 59, 67], "est": 16, "words": 172, "paras": [[{"en": "A tsunami warning had gone off and the airport was being evacuated.", "fr": "Une alerte au tsunami s'était déclenchée et l'aéroport était en cours d'évacuation."}, {"en": "The passengers, many of them still half asleep, looked around, confused and dazed, some wondering if they were still in the midst of a dream.", "fr": "Les passagers, dont beaucoup étaient encore à moitié endormis, regardaient autour d'eux, désorientés et hébétés, et certains se demandaient s'ils étaient encore en plein rêve."}], [{"en": "The tension dragged on for the next two hours, until the plane landed at an airport in another country.", "fr": "La tension s'est éternisée pendant les deux heures qui ont suivi, jusqu'à ce que l'avion atterrisse dans un autre pays."}, {"en": "Only then, on receiving fuller information, did the passengers learn that the tsunami warning had been a false alarm, set off by a pod of orcas that had damaged one of the underwater sensors far out at sea.", "fr": "Ce n'est qu'à ce moment-là, une fois mieux informés, que les passagers ont appris que l'alerte au tsunami était une fausse alarme, déclenchée par un groupe d'orques qui avait endommagé l'un des capteurs sous-marins situés très au large."}, {"en": "Frustrated by the disruption to their travel plans, the passengers demanded refunds from the airline, and thankfully ended up getting them.", "fr": "Frustrés de voir leur voyage perturbé, les passagers ont exigé que la compagnie aérienne les rembourse, ce qu'elle a heureusement fini par faire."}], [{"en": "\"We're glad there was no actual tsunami,\" the airline's CEO said.", "fr": "« Nous sommes heureux qu'il n'y ait pas eu de véritable tsunami », a déclaré le PDG de la compagnie aérienne."}, {"en": "\"But we need to make sure our sensors and alarm systems are robust because this incident led to a full massive airport evacuation and substantial costs for us.\"", "fr": "« Mais nous devons nous assurer que nos capteurs et nos systèmes d'alarme sont fiables, car cet incident a entraîné une évacuation massive de tout l'aéroport et nous a coûté très cher. »"}]]}, {"id": "EA-8", "keys": ["EA/8"], "prompts": [{"n": 8, "en": "On her way to the end-of-year ball, Pauline was wearing one of the prettiest dresses. But she discovered a huge stain. Others would have turned back, but Pauline found an original solution…", "fr": "En route pour le bal de fin d’année, Pauline portait une des plus jolies robes. Mais elle a découvert une énorme tache. D’autres auraient fait demi-tour, mais Pauline a trouvé une solution originale…"}], "helps": [8, 12, 25, 27, 38, 40, 57], "est": 63, "words": 188, "paras": [[{"en": "Pauline rushed to a nearby stationery store, bought the materials she needed to work her magic, and hurried back to a quiet spot in her school's stairwell.", "fr": "Pauline s'est précipitée dans une papeterie voisine, a acheté le matériel dont elle avait besoin pour faire des merveilles et s'est dépêchée de retourner dans un coin tranquille de la cage d'escalier de son école."}], [{"en": "Proficient in both watercolor and acrylic painting, she began extending the stain with delicate brushstrokes of a similar color, carefully working her craft.", "fr": "Maîtrisant aussi bien l'aquarelle que la peinture acrylique, elle a commencé à étendre la tache à coups de pinceau délicats d'une couleur semblable, avec un soin d'artiste."}, {"en": "What had started as a brown stain on the chest of her dress soon became the ear of a grizzly bear.", "fr": "Ce qui était au départ une tache marron sur le buste de sa robe est vite devenu l'oreille d'un grizzly."}, {"en": "She then painted the rest of the animal and added graphic elements promoting wildlife conservation, transforming her dress into a walking poster advocating for the protection of wildlife.", "fr": "Elle a ensuite peint le reste de l'animal et ajouté des éléments graphiques appelant à préserver la faune, transformant sa robe en une affiche ambulante qui militait pour la protection des animaux sauvages."}], [{"en": "Not only was it an original solution, but it was also a bold move.", "fr": "Non seulement c'était une solution originale, mais c'était aussi un choix audacieux."}, {"en": "Her risk paid off when she returned to the ball and received a plethora of compliments on her creativity.", "fr": "Sa prise de risque a payé quand elle est retournée au bal et qu'elle a reçu une foule de compliments sur sa créativité."}, {"en": "To her surprise, she was even crowned queen of the ball, giving her the opportunity to dedicate part of her speech to raising awareness about a cause she cared deeply about.", "fr": "À sa grande surprise, elle a même été couronnée reine du bal, ce qui lui a donné l'occasion de consacrer une partie de son discours à sensibiliser le public à une cause qui lui tenait beaucoup à cœur."}]]}, {"id": "EA-16", "keys": ["EA/16"], "prompts": [{"n": 16, "en": "Disappointed by his Christmas presents, a 6-year-old child called the police.", "fr": "Déçu par les cadeaux de Noël, un enfant de 6 ans a appelé la police."}], "helps": [16, 71], "est": 41, "words": 164, "paras": [[{"en": "Leo, who had asked Santa for a real police car, was let down when he only found a small toy one under the Christmas tree.", "fr": "Leo, qui avait demandé au père Noël une vraie voiture de police, a été déçu de n'en trouver qu'une miniature sous le sapin."}, {"en": "Convinced Santa had mixed up the gifts, he called 911, desperate to reach the officers before Santa left town.", "fr": "Persuadé que le père Noël s'était trompé de cadeaux, il a appelé le 911, voulant à tout prix joindre les policiers avant que le père Noël ne quitte la ville."}], [{"en": "It was a slow shift, and the officers, charmed by the endearing child, drove over to gift him an unforgettable Christmas by taking him for a ride in the police car.", "fr": "Il ne se passait pas grand-chose au commissariat, et les policiers, charmés par cet enfant attendrissant, se sont rendus chez lui pour lui offrir un Noël inoubliable en l'emmenant faire un tour dans la voiture de police."}], [{"en": "But that was where the fairy tale ended.", "fr": "Mais c'est là que s'est arrêté le conte de fées."}, {"en": "Upon meeting the boy's father, the officers realized that he was a fugitive who had been wanted for years.", "fr": "En rencontrant le père du garçon, les policiers se sont rendu compte qu'il s'agissait d'un fugitif recherché depuis des années."}], [{"en": "Little Leo did finally get to ride a police car just as he had always wanted, only to be driven away to child protective services while his father rode in the car behind, on his way to jail.", "fr": "Le petit Leo a bien fini par monter dans une voiture de police, comme il l'avait toujours voulu, mais c'était pour être emmené aux services de protection de l'enfance, tandis que son père, dans la voiture de derrière, prenait le chemin de la prison."}]]}, {"id": "EB-17", "keys": ["EB/17"], "prompts": [{"n": 17, "en": "To be happy, you must surround yourself with people who are like us.", "fr": "Pour être heureux, il faut s’entourer de personnes qui nous ressemblent."}], "helps": [3, 15, 17, 32, 39, 47, 55, 67, 69], "est": 37, "words": 609, "paras": [[{"en": "Dear Editor,", "fr": "Madame, Monsieur,"}], [{"en": "An article published in your latest issue, in which the author claims that happiness depends on surrounding ourselves with people who are like us, caught my attention.", "fr": "Un article paru dans votre dernier numéro, dans lequel l'auteur affirme qu'il faut s’entourer de personnes qui nous ressemblent pour être heureux, a retenu mon attention."}, {"en": "As a loyal reader of your newspaper, I feel compelled to express my agreement with this view, provided that “surrounding ourselves” refers to our closest circle rather than everyone we meet.", "fr": "Fidèle lecteur de votre journal, je tiens à vous dire que je partage ce point de vue, à condition que « s'entourer » désigne nos proches plutôt que tous les gens que nous rencontrons."}, {"en": "I believe that people who are similar to us make the closest friends, these friendships are a key source of happiness, and surrounding ourselves with them does not mean avoiding everyone who is different.", "fr": "Je pense que c'est parmi les gens qui nous ressemblent que nous trouvons nos amis les plus proches, que ces amitiés sont une source essentielle de bonheur et que s'entourer d'eux ne signifie pas éviter tous ceux qui sont différents de nous."}], [{"en": "To begin with, being similar to someone is the first step towards building a strong relationship.", "fr": "Pour commencer, avoir des points communs avec quelqu'un, c'est la première étape pour bâtir une relation solide."}, {"en": "Not only does it make us more likely to become friends, but it also helps us feel more connected, ultimately leading to deeper friendships that go beyond the surface level.", "fr": "Non seulement cela augmente nos chances de devenir amis, mais cela nous aide aussi à nous sentir plus proches, et finit par déboucher sur des amitiés plus profondes, qui vont au-delà des relations superficielles."}, {"en": "This is because, when we share the same values, we naturally feel more inclined to open up, as the fear of conflict or confrontation decreases.", "fr": "C'est que, lorsque nous partageons les mêmes valeurs, nous nous sentons naturellement plus enclins à nous ouvrir, car la peur du conflit ou de la confrontation diminue."}, {"en": "In turn, opening up and sharing more is what makes a friendship closer.", "fr": "Et c'est en nous ouvrant et en nous confiant davantage que les liens d'amitié se resserrent à leur tour."}], [{"en": "Secondly, these deeper friendships matter because they are a fundamental source of happiness.", "fr": "Ensuite, ces amitiés plus profondes comptent, car elles sont une source fondamentale de bonheur."}, {"en": "Indeed, a famous 75-year Harvard study that followed its participants into their eighties, found that the quality of their relationships was the single strongest predictor of their happiness.", "fr": "En effet, une célèbre étude de Harvard menée pendant 75 ans, qui a suivi ses participants jusqu'à ce qu'ils dépassent les 80 ans, a montré que c'était la qualité de leurs relations qui permettait le mieux de prédire leur bonheur."}, {"en": "Considering the clarity that people tend to have about their lives at that age, this emphasizes the importance of friendships for our happiness and well-being.", "fr": "Compte tenu du recul que l'on a généralement sur sa vie à cet âge, ce résultat souligne l'importance des amitiés pour notre bonheur et notre bien-être."}, {"en": "Since similarity is what makes these friendships deeper, surrounding ourselves with people who are like us is one of the surest ways to be happy.", "fr": "Puisque ce sont les points communs qui rendent ces amitiés plus profondes, s'entourer de gens qui nous ressemblent est l'un des moyens les plus sûrs d'être heureux."}], [{"en": "Of course, some might argue that we can also form deep connections with people who are different from us.", "fr": "Bien sûr, certains pourraient objecter que nous pouvons aussi nouer des liens profonds avec des gens différents de nous."}, {"en": "However, although a close relationship with someone very different is not impossible, it usually requires some form of development or shared experience that gradually creates enough common ground and understanding.", "fr": "Cependant, bien qu'une relation étroite avec quelqu'un de très différent ne soit pas impossible, elle demande généralement une certaine évolution ou une expérience vécue ensemble, qui permet peu à peu d'avoir assez de points communs et de se comprendre."}, {"en": "In other words, the two different people eventually become similar enough to each other.", "fr": "Autrement dit, ces deux personnes, différentes au départ, finissent par se ressembler suffisamment."}, {"en": "For example, two people who go to the same bar every Tuesday may disagree on politics yet become close friends because they discover that they share the same life situations or routines.", "fr": "Par exemple, deux personnes qui vont dans le même bar tous les mardis peuvent être en désaccord sur la politique et pourtant nouer une amitié étroite, parce qu'elles découvrent qu'elles vivent les mêmes situations ou qu'elles ont les mêmes habitudes."}, {"en": "Even in these cases, it is resemblance that brings people together.", "fr": "Même dans ces cas-là, c'est la ressemblance qui rapproche les gens."}], [{"en": "Finally, surrounding ourselves with people who are like us does not mean cutting ourselves off from everyone else.", "fr": "Enfin, s'entourer de gens qui nous ressemblent ne signifie pas se couper de tous les autres."}, {"en": "Our lives will always include people who are very different from us, such as coworkers with whom we have nothing in common, and that is perfectly normal.", "fr": "Il y aura toujours dans notre vie des gens très différents de nous, comme des collègues avec qui nous n'avons rien en commun, et c'est tout à fait normal."}, {"en": "That said, such connections do not eliminate the need for a few close friends who are similar to us, since the deep bonds we share with them are essential to our well-being.", "fr": "Ces relations ne font pas pour autant disparaître le besoin d'avoir quelques amis proches qui nous ressemblent, car les liens profonds qui nous unissent à eux sont essentiels à notre bien-être."}, {"en": "This is what I understand by the term “surrounding ourselves”, which refers not to all of our relationships but to the closest ones.", "fr": "C'est ce que j'entends par le terme « s'entourer », qui désigne non pas toutes nos relations, mais les plus proches."}], [{"en": "In conclusion, since similarity creates the closest bonds, these bonds are fundamental for happiness, and a few similar close friends can coexist with a wider circle of very different acquaintances, I agree that we need to surround ourselves with people who are like us to be happy.", "fr": "En conclusion, puisque les points communs créent les liens les plus étroits, que ces liens sont fondamentaux pour le bonheur et que quelques amis proches qui nous ressemblent peuvent coexister avec un cercle plus large de connaissances très différentes, je suis d'accord pour dire que nous devons nous entourer de gens qui nous ressemblent pour être heureux."}], [{"en": "Thank you very much for taking the time to read this letter and for your kind consideration.", "fr": "Je vous remercie vivement pour le temps et l'attention que vous accorderez à ma lettre."}], [{"en": "Sincerely,", "fr": "Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées."}, {"en": "Min", "fr": "Min"}]]}]};
+const CARDS = DATA.cards;
+const KEY = DATA.meta.key;
+const GAPS_H = [3, 20, 48, 96, 168];            // relearn after session 1, 2, 3, 4, 5 and later (hours)
+const LEVELS = ['read', 'first letters', 'every other first letter', 'English only'];
+const ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'ù', 'û', 'ô', 'î', 'ï', 'œ', '«', '»', '’'];
+
+CARDS.forEach(c => {                              // flat sentence list c.S, paragraphs as index lists c.P
+  c.S = []; c.P = [];
+  c.paras.forEach((p, pi) => { c.P.push(p.map(s => { c.S.push({ en: s.en, fr: s.fr, p: pi }); return c.S.length - 1; })); });
+});
+const BY = Object.fromEntries(CARDS.map(c => [c.id, c]));
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { S = null; }
+if (!S || !S.a) S = { a: {}, run: null, days: {} };
+if (S.run && !BY[S.run.id]) S.run = null;
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+// 2026-12-08: the combined page's first visit takes over the progress of the old Section A and B pages
+if ((DATA.meta.import || []).length && !localStorage.getItem(KEY)) {
+  DATA.meta.import.forEach(k => {
+    let o = null; try { o = JSON.parse(localStorage.getItem(k)); } catch (e) { o = null; }
+    if (!o || !o.a) return;
+    Object.keys(o.a).forEach(oid => {              // old id EA-16-71 = prompts EA/16 and EA/71
+      const sec = oid.slice(0, 2), nums = oid.split('-').slice(1);
+      CARDS.forEach(c => { if (!S.a[c.id] && c.keys.some(x => x.slice(0, 2) === sec && nums.includes(x.split('/')[1]))) S.a[c.id] = o.a[oid]; });
+    });
+    Object.keys(o.days || {}).forEach(d => { S.days[d] = (S.days[d] || 0) + o.days[d]; });
+  });
+  save();
+}
+const st = id => S.a[id] || (S.a[id] = { r: 0, due: null, learnMs: 0, relMs: 0, hist: [] });
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const today = () => new Date().toLocaleDateString('en-CA');
+const name = c => c.keys.join(' + ');
+
+/* ---------- words and grading ---------- */
+const WRE = /[0-9A-Za-zÀ-ÖØ-öø-ÿŒœ]+/g;
+function toks(str) { const out = []; let m; const re = new RegExp(WRE.source, 'g');
+  while ((m = re.exec(str))) out.push({ w: m[0], at: m.index }); return out; }
+const norm = w => w.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '');
+function align(target, typed) {
+  const n = target.length, m = typed.length, a = target.map(t => norm(t.w)), b = typed.map(t => norm(t.w));
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const tStat = new Array(n).fill('miss'), tm = new Array(m).fill(-1);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { tStat[i] = target[i].w.toLowerCase() === typed[j].w.toLowerCase() ? 'ok' : 'acc'; tm[j] = i; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return { tStat, tm };
+}
+/* grade the typed text against sentences idxs of card c: per sentence, each word ok / acc (accent slip) / miss, and the
+   typed words that match nothing (extra, put with the sentence before them). A sentence passes with no miss and no extra. */
+function grade(c, idxs, text) {
+  const target = [];
+  idxs.forEach(k => toks(c.S[k].fr).forEach(t => target.push({ w: t.w, k })));
+  const typed = toks(text), { tStat, tm } = align(target, typed), res = {};
+  idxs.forEach(k => res[k] = { stat: [], extra: [], pass: true, acc: 0, miss: 0 });
+  target.forEach((t, x) => { const r = res[t.k]; r.stat.push(tStat[x]);
+    if (tStat[x] === 'miss') { r.miss++; r.pass = false; } else if (tStat[x] === 'acc') r.acc++; });
+  let lastK = idxs[0];
+  typed.forEach((t, j) => { if (tm[j] >= 0) lastK = target[tm[j]].k; else { res[lastK].extra.push(t.w); res[lastK].pass = false; } });
+  const right = tStat.filter(s => s !== 'miss').length;
+  return { res, tot: target.length, right, pass: idxs.every(k => res[k].pass), missed: idxs.filter(k => !res[k].pass) };
+}
+function marked(fr, stat) {
+  let out = '', pos = 0;
+  toks(fr).forEach((t, q) => { out += esc(fr.slice(pos, t.at)); const s = stat[q];
+    out += s === 'ok' ? esc(t.w) : `<span class="${s}">${esc(t.w)}</span>`; pos = t.at + t.w.length; });
+  return out + esc(fr.slice(pos));
+}
+function cue(fr, lvl) {
+  let q = 0;
+  return esc(fr.replace(new RegExp(WRE.source, 'g'), w => (lvl === 1 || q++ % 2 === 0) ? w[0] : '_'));
+}
+
+/* ---------- time ---------- */
+let t0 = Date.now();
+function tick(kind) {                             // active time since the card was shown, at most 3 minutes per card
+  const ms = Math.min(Date.now() - t0, 180000); t0 = Date.now();
+  if (S.run) { const a = st(S.run.id); if (kind === 'learn') a.learnMs += ms; else a.relMs += ms; }
+  S.days[today()] = (S.days[today()] || 0) + ms;
+}
+const mins = ms => Math.round(ms / 60000);
+function fmtDur(ms) { const m = Math.max(1, Math.round(ms / 60000)); if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + String(r).padStart(2, '0') : ''); }
+function fmtWhen(t) { const d = new Date(t), now = new Date();
+  const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return 'today ' + hm;
+  const tm = new Date(now); tm.setDate(now.getDate() + 1);
+  if (d.toDateString() === tm.toDateString()) return 'tomorrow ' + hm;
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' ' + hm; }
+
+/* ---------- what is next ---------- */
+function status(c) {
+  const a = st(c.id), now = Date.now();
+  if (S.run && S.run.id === c.id) return { cls: 'run', txt: 'in progress' };
+  if (!a.r) return { cls: '', txt: 'new' };
+  if (a.due <= now) return { cls: 'due', txt: 'due now' };
+  return { cls: 'ok', txt: `learned ×${a.r} · next ${fmtWhen(a.due)}` };
+}
+function pickNext() {
+  const now = Date.now();
+  if (S.run) return { c: BY[S.run.id], kind: S.run.kind, cont: true };
+  const due = CARDS.filter(c => st(c.id).r && st(c.id).due <= now).sort((x, y) => st(x.id).due - st(y.id).due);
+  if (due.length) return { c: due[0], kind: 'relearn' };
+  const fresh = CARDS.find(c => !st(c.id).r);
+  if (fresh) return { c: fresh, kind: 'learn' };
+  const soon = CARDS.slice().sort((x, y) => st(x.id).due - st(y.id).due)[0];
+  return { c: soon, kind: 'extra' };
+}
+function kindFor(c) { const a = st(c.id); return !a.r ? 'learn' : (a.due <= Date.now() ? 'relearn' : 'extra'); }
+
+/* ---------- list view ---------- */
+function viewList() {
+  const nx = pickNext(), now = Date.now();
+  const learned = CARDS.filter(c => st(c.id).r), dueN = learned.filter(c => st(c.id).due <= now).length;
+  const newLeft = CARDS.filter(c => !st(c.id).r);
+  const lw = learned.reduce((s, c) => s + c.words, 0), lms = learned.reduce((s, c) => s + st(c.id).learnMs, 0);
+  const pace = lms > 60000 ? lw / (lms / 60000) : 0, nw = newLeft.reduce((s, c) => s + c.words, 0);
+  const verb = { learn: 'Learn', relearn: 'Relearn', extra: 'Extra recall' }[nx.kind];
+  const why = nx.cont ? 'pick up where you stopped' : nx.kind === 'relearn' ? 'due now: the whole answer from the prompt alone'
+    : nx.kind === 'learn' ? 'next most useful answer, sentence by sentence' : `nothing due; next relearn ${fmtWhen(st(nx.c.id).due)} (this one does not move it)`;
+  const M = DATA.meta, lead = M.answers > CARDS.length
+    ? `${CARDS.length} ${M.noun} for ${M.answers} prompts (${M.answers - CARDS.length === 2 ? 'two pairs share one answer' : 'some share one answer'})`
+    : `${CARDS.length} ${M.noun}`;
+  let h = `<h1>${esc(M.title)}</h1>
+  <div class="sub">${lead}, most useful first: together they help
+  ${M.helps_union} of the ${M.prompts_total} ${M.section} prompts. Type each one from memory; the page picks what comes next.${M.pool === 'ALL' ? ' Only answers that passed every check in TEF Writer are here; more arrive as they pass.' : ''}</div>
+  <div class="box next"><div class="what"><div class="hint">${nx.cont ? 'Continue' : 'Next'}</div>
+  <b>${verb} ${esc(name(nx.c))}</b> <span class="hint">· ${why}</span>
+  <div class="prompt">${esc(nx.c.prompts[0].en)}</div></div>
+  <button class="primary" id="go" data-act="go">${nx.cont ? 'Continue' : 'Start'} (Enter)</button></div>
+  <div class="stats"><span>Learned <b>${learned.length}/${CARDS.length}</b></span><span>Due now <b>${dueN}</b></span>
+  <span>Today <b>${mins(S.days[today()] || 0)} min</b></span>
+  ${pace ? `<span>Your pace <b>${pace.toFixed(1)} words/min</b> · the ${newLeft.length} new left ≈ <b>${fmtDur(nw / pace * 60000)}</b></span>`
+    : `<span>Your pace shows after the first answer</span>`}</div>
+  <div class="box"><b>The plan</b><ol class="plan">
+  <li>Start always takes what is due first, then the next new answer.</li>
+  <li>New answer: read it, then each sentence from first letters → every other first letter → English only, then each paragraph, then the whole answer from the prompt alone. Every sentence until you get it right once.</li>
+  <li>Relearn each answer 3 hours later, again tomorrow after sleep, then 2 and 4 days later: the whole answer from the prompt, and only the sentences you missed get drilled.</li>
+  <li>Accent slips show in yellow and still count; missing or wrong words in red.</li></ol>
+  <details><summary>Why this works (sources)</summary><div class="why">
+  <p><b>Type it from memory, never just reread.</b> Recalling beats rereading for what you still know a week later (Roediger &amp; Karpicke 2006; Karpicke &amp; Roediger 2008, <i>Science</i>). It is what med students do with Anki.</p>
+  <p><b>First letters that vanish.</b> Full French → first letter of every word → of every other word → English only. From memory rehabilitation (the method of vanishing cues, Glisky, Schacter &amp; Tulving 1986) and the actors' first-letter trick.</p>
+  <p><b>Right once, then again later.</b> Each sentence until you get it right once, then the whole answer again after hours and after sleep: successive relearning (Rawson, Dunlosky &amp; Sciartelli 2013). Relearning after a night's sleep took fewer trials and kept more a week and six months later (Mazza et al. 2016).</p>
+  <p><b>Meaning first.</b> Your own English is the cue. Professional actors learn what each line does, in beats, rather than by rote (Noice 1992).</p>
+  <p><b>Most useful first.</b> The order counts how many ${M.section} prompts each answer helps: its own, the prompts with the same answer, and the boxes refilled from it on ${M.refill}.${M.pool !== 'EA' ? ' A sentence you already learned word for word in another letter (greeting, thanks, sign-off) starts at English only.' : ''} Left out: memory palaces, which shine for lists of unrelated things; ${M.pool === 'EB' ? 'your letters share one frame and each argument leads to the next' : M.pool === 'ALL' ? 'your stories already have a plot, and your letters share one frame' : 'your answers are stories whose plot already gives the order'}.</p>
+  </div></details></div>
+  <div class="box"><table class="list">`;
+  CARDS.forEach((c, i) => { const s = status(c);
+    h += `<tr><td class="n">${i + 1}</td><td><div class="pr"><b>${esc(name(c))}</b> · ${esc(c.prompts[0].en)}</div>
+    <div class="meta">helps ${c.helps.length} prompts · ${c.words} words · ${c.S.length} sentences</div></td>
+    <td style="text-align:right"><span class="chip ${s.cls}">${esc(s.txt)}</span><br>
+    <button class="link" data-act="open" data-id="${c.id}">${S.run && S.run.id === c.id ? 'continue' : { learn: 'learn', relearn: 'relearn', extra: 'recall' }[kindFor(c)]}</button></td></tr>`; });
+  h += `</table></div><div class="foot">Progress stays in this browser. Built ${M.built} from the translations of ${M.tdate}.
+  <button class="link" data-act="reset">Reset all progress</button></div>`;
+  return h;
+}
+
+/* ---------- runs ---------- */
+function start(c, kind) {
+  if (S.run && S.run.id !== c.id && !confirm(`Leave ${name(BY[S.run.id])} unfinished? Its progress in this session is lost.`)) return;
+  if (!S.run || S.run.id !== c.id)
+    S.run = kind === 'learn' ? { id: c.id, kind, phase: 'read', p: 0 } : { id: c.id, kind, phase: 'full' };
+  t0 = Date.now(); save(); render();
+}
+function knownIn(c, k) {                         // another card already learned that has this exact French sentence
+  const fr = c.S[k].fr, o = CARDS.find(x => x !== c && S.a[x.id] && S.a[x.id].r && x.S.some(s => s.fr === fr));
+  return o ? name(o) : null;
+}
+function beginPara(R, c, p) {
+  R.p = p; R.queue = c.P[p].map(k => ({ k, l: knownIn(c, k) ? 3 : 0 })); R.after = c.P[p].length > 1 ? 'para' : 'next'; R.phase = 'drill';
+}
+function nextPara(R, c) { if (R.p + 1 < c.P.length) beginPara(R, c, R.p + 1); else { R.phase = 'full'; R.peek = false; } }
+function afterQueue(R, c) {
+  if (R.after === 'para') R.phase = 'para';
+  else if (R.after === 'next') nextPara(R, c);
+  else if (R.after === 'done') finish(R, c);
+}
+function finish(R, c) {
+  const a = st(c.id), now = Date.now();
+  if (R.kind !== 'extra') { a.r++; a.due = now + GAPS_H[Math.min(a.r, GAPS_H.length) - 1] * 3600e3; }
+  a.hist.push({ t: now, kind: R.kind, first: R.first || null, peek: !!R.peekUsed });
+  S.done = { id: c.id, kind: R.kind, first: R.first || null, due: a.due };
+  S.run = null;
+}
+function act(what, el) {
+  const R = S.run, c = R && BY[R.id];
+  if (what === 'go') { const nx = pickNext(); start(nx.c, nx.kind); return; }
+  if (what === 'open') { const c2 = BY[el.dataset.id]; start(c2, S.run && S.run.id === c2.id ? S.run.kind : kindFor(c2)); return; }
+  if (what === 'home') { S.done = null; save(); render(); return; }
+  if (what === 'reset') { if (confirm('Erase all progress on this page in this browser?')) { S = { a: {}, run: null, days: {} }; save(); render(); } return; }
+  if (!R) return;
+  if (what === 'quit') { if (confirm('Stop this session? What you did in it is not counted.')) { S.run = null; save(); render(); } return; }
+  if (what === 'acc') { const ta = document.getElementById('ta'); if (!ta) return; const ch = el.dataset.ch;
+    const s = ta.selectionStart, e = ta.selectionEnd; ta.value = ta.value.slice(0, s) + ch + ta.value.slice(e);
+    ta.selectionStart = ta.selectionEnd = s + ch.length; ta.focus(); return; }
+  if (what === 'peek') { R.peek = !R.peek; if (R.peek) R.peekUsed = true; const ta = document.getElementById('ta');
+    R.draft = ta ? ta.value : ''; save(); render(); return; }
+  if (what === 'skipcue') { const it = R.queue[0]; it.l = 3; save(); render(); return; }
+  tick(R.kind);
+  if (what === 'begin') { beginPara(R, c, 0); }
+  else if (what === 'seen') { const it = R.queue.shift(); it.l = 1; R.queue.push(it); }
+  else if (what === 'check') {
+    const ta = document.getElementById('ta'), text = ta.value;
+    if (!text.trim()) { ta.focus(); return; }
+    const idxs = R.phase === 'drill' ? [R.queue[0].k] : R.phase === 'para' ? c.P[R.p] : c.S.map((_, k) => k);
+    const g = grade(c, idxs, text);
+    if (R.phase === 'full' && !R.first) R.first = { right: g.right, tot: g.tot, missed: g.missed.length };
+    R.last = { phase: R.phase, idxs, text, g }; R.draft = '';
+  }
+  else if (what === 'cont') {
+    const L = R.last; R.last = null;
+    if (L.phase === 'drill') {
+      const it = R.queue.shift();
+      if (L.g.pass) { it.l++; if (it.l <= 3) R.queue.push(it); } else R.queue.push(it);
+      if (!R.queue.length) afterQueue(R, c);
+    } else if (L.phase === 'para') {
+      if (L.g.pass) nextPara(R, c);
+      else { R.queue = L.g.missed.map(k => ({ k, l: 2 })); R.after = 'para'; R.phase = 'drill'; }
+    } else if (L.phase === 'full') {
+      if (L.g.pass) finish(R, c);
+      else { R.queue = L.g.missed.map(k => ({ k, l: 3 })); R.after = 'done'; R.phase = 'drill'; }
+    }
+  }
+  else if (what === 'skippara') { nextPara(R, c); }
+  save(); render();
+}
+
+/* ---------- study views ---------- */
+function promptBox(c) {
+  return c.prompts.map(p => `<div class="prompt"><b>${esc('EA/' + p.n)}</b> · ${esc(p.en)}<br><span class="hint">${esc(p.fr)}</span></div>`).join('');
+}
+const accentBar = () => `<div class="accents">${ACCENTS.map(a => `<button data-act="acc" data-ch="${a}" tabindex="-1">${a}</button>`).join('')}</div>`;
+function header(c, R, stepTxt) {
+  return `<div class="top"><button class="link" data-act="home">← list</button><span class="title">${esc(name(c))}</span>
+  <span class="step">${{ learn: 'Learn', relearn: 'Relearn', extra: 'Extra recall' }[R.kind]} · ${stepTxt}</span><span class="sp"></span>
+  <button class="link" data-act="quit">stop</button></div>`;
+}
+function resultBlock(c, L) {
+  const g = L.g; let h = `<div class="score ${g.pass ? 'pass' : 'fail'}">${g.pass ? 'Right' : 'Not yet'} · ${g.right}/${g.tot} words</div>`;
+  L.idxs.forEach(k => { const r = g.res[k];
+    h += `<div class="res ${r.pass ? '' : 'bad'}">${L.idxs.length > 1 ? `<div class="en">${esc(c.S[k].en)}</div>` : ''}
+    <div class="fr">${marked(c.S[k].fr, r.stat)}</div>
+    ${r.extra.length ? `<div class="yt">Extra words you typed: <span class="extra">${esc(r.extra.join(' '))}</span></div>` : ''}</div>`; });
+  if (L.phase !== 'full' || g.pass) h += `<div class="yt hint">You typed: ${esc(L.text)}</div>`;
+  const nextTxt = L.phase === 'drill' ? (g.pass ? 'Next' : 'Again later in this round')
+    : L.phase === 'para' ? (g.pass ? 'Next paragraph' : `Drill the ${g.missed.length} missed`)
+    : g.pass ? 'Done' : `Drill the ${g.missed.length} missed sentence${g.missed.length > 1 ? 's' : ''}`;
+  return h + `<div class="row"><button class="primary" id="go" data-act="cont">${nextTxt} (Enter)</button></div>`;
+}
+function viewRun() {
+  const R = S.run, c = BY[R.id];
+  if (R.phase === 'read') {
+    let h = header(c, R, 'read it once') + `<div class="box">${promptBox(c)}</div><div class="box"><div class="side">`;
+    c.P.forEach((p, pi) => { if (pi) h += '<div class="gap"></div>';
+      p.forEach(k => { h += `<div class="en big">${esc(c.S[k].en)}</div><div class="fr">${esc(c.S[k].fr)}</div>`; }); });
+    return h + `</div><div class="row"><button class="primary" id="go" data-act="begin">Start the sentences (Enter)</button>
+      <span class="hint">Read the story for what each sentence does; no need to learn it here.</span></div></div>`;
+  }
+  if (R.phase === 'drill') {
+    const it = R.queue[0], s = c.S[it.k];
+    const inPara = R.after === 'done' ? 'missed sentences' : `paragraph ${R.p + 1} of ${c.P.length}`;
+    let h = header(c, R, `${inPara} · ${R.queue.length} to go · ${LEVELS[it.l]}`) + '<div class="box">';
+    h += `<div class="en big">${esc(s.en)}</div>`;
+    if (R.last) return h + resultBlock(c, R.last) + '</div>';
+    if (it.l === 0) return h + `<div class="fr">${esc(s.fr)}</div><div class="row"><button class="primary" id="go" data-act="seen">Hide it (Enter)</button></div></div>`;
+    if (it.l < 3) h += `<div class="cue">${cue(s.fr, it.l)}</div>`;
+    else if (R.after !== 'done' && knownIn(c, it.k)) h += `<div class="hint">Word for word as in ${esc(knownIn(c, it.k))}, already learned: English only.</div>`;
+    return h + `<textarea id="ta" data-enter="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="fr"
+      placeholder="Type the French">${esc(R.draft || '')}</textarea>${accentBar()}
+      <div class="row"><button class="primary" data-act="check">Check (Enter)</button>
+      ${it.l < 3 ? '<button class="link" data-act="skipcue">I know it: English only</button>' : ''}</div></div>`;
+  }
+  if (R.phase === 'para') {
+    let h = header(c, R, `paragraph ${R.p + 1} of ${c.P.length} · the whole paragraph`) + '<div class="box">';
+    if (R.last) return h + resultBlock(c, R.last) + '</div>';
+    h += `<ol class="outline">${c.P[R.p].map(k => `<li>${esc(c.S[k].en)}</li>`).join('')}</ol>`;
+    return h + `<textarea id="ta" data-enter="1" spellcheck="false" lang="fr" autocomplete="off" autocapitalize="off" placeholder="The whole paragraph in French">${esc(R.draft || '')}</textarea>${accentBar()}
+      <div class="row"><button class="primary" data-act="check">Check (Enter)</button><button class="link" data-act="skippara">skip this check</button></div></div>`;
+  }
+  if (R.phase === 'full') {
+    let h = header(c, R, 'the whole answer from the prompt') + `<div class="box">${promptBox(c)}</div><div class="box">`;
+    if (R.last) return h + resultBlock(c, R.last) + '</div>';
+    if (R.peek) h += `<ol class="outline">${c.S.map((s, k) => `<li${k && s.p !== c.S[k - 1].p ? ' class="pstart"' : ''}>${esc(s.en)}</li>`).join('')}</ol>`;
+    return h + `<textarea id="ta" class="tall" spellcheck="false" lang="fr" autocomplete="off" autocapitalize="off" placeholder="Write the whole answer in French, as in the exam">${esc(R.draft || '')}</textarea>${accentBar()}
+      <div class="row"><button class="primary" data-act="check">Check (⌘/Ctrl + Enter)</button>
+      <button class="link" data-act="peek">${R.peek ? 'hide' : 'show'} my English, sentence by sentence</button>
+      <span class="hint" id="wc"></span></div></div>`;
+  }
+  return '';
+}
+function viewDone() {
+  const D = S.done, c = BY[D.id];
+  const f = D.first ? `First try from the prompt: <b>${D.first.right}/${D.first.tot} words</b>${D.first.missed ? `, ${D.first.missed} sentence${D.first.missed > 1 ? 's' : ''} drilled after` : ', every sentence right'}.` : '';
+  const nx = D.kind === 'extra' ? 'Schedule unchanged (extra recall).' : `Next relearn: <b>${fmtWhen(D.due)}</b>.`;
+  return `<div class="box"><div class="score pass">${esc(name(c))} done</div><p>${f}</p><p>${nx}</p>
+  <div class="row"><button class="primary" id="go" data-act="home">Back to the list (Enter)</button></div></div>`;
+}
+
+/* ---------- render and keys ---------- */
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = S.run ? viewRun() : S.done ? viewDone() : viewList();
+  const ta = document.getElementById('ta');
+  if (ta) { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }
+  else { const go = document.getElementById('go'); if (go) go.focus(); }
+  const wc = document.getElementById('wc');
+  if (ta && wc) { const upd = () => wc.textContent = toks(ta.value).length + ' words'; ta.addEventListener('input', upd); upd(); }
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) { e.preventDefault(); act(b.dataset.act, b); } });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const ta = e.target.id === 'ta' ? e.target : null;
+  if (ta) {
+    if (ta.dataset.enter === '1' ? !e.shiftKey : (e.metaKey || e.ctrlKey)) { e.preventDefault(); act('check'); }
+    return;
+  }
+  const go = document.getElementById('go');
+  if (go && e.target.tagName !== 'BUTTON') { e.preventDefault(); go.click(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'ta' && S.run) { S.run.draft = e.target.value; save(); } });
+render();
+</script>
+</body>
+</html>
