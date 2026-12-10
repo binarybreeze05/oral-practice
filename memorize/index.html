@@ -306,7 +306,9 @@ function viewList() {
 }
 
 /* ---------- runs ---------- */
+let LIST = false;                                 // 2026-12-10: '← list' shows the list while a session stays open (Continue resumes it)
 function start(c, kind) {
+  LIST = false;
   if (S.run && S.run.id !== c.id && !confirm(`Leave ${name(BY[S.run.id])} unfinished? Its progress in this session is lost.`)) return;
   if (!S.run || S.run.id !== c.id)
     S.run = kind === 'learn' ? { id: c.id, kind, phase: 'read', p: 0 } : { id: c.id, kind, phase: 'full' };
@@ -336,7 +338,7 @@ function act(what, el) {
   const R = S.run, c = R && BY[R.id];
   if (what === 'go') { const nx = pickNext(); start(nx.c, nx.kind); return; }
   if (what === 'open') { const c2 = BY[el.dataset.id]; start(c2, S.run && S.run.id === c2.id ? S.run.kind : kindFor(c2)); return; }
-  if (what === 'home') { S.done = null; save(); render(); return; }
+  if (what === 'home') { LIST = !!S.run; S.done = null; save(); render(); return; }
   if (what === 'filter') { S.filter = el.dataset.f; save(); render(); return; }   // 2026-12-10: All / Section A / Section B
   if (what === 'reset') { if (confirm('Erase all progress on this page in this browser?')) { S = { a: {}, run: null, days: {} }; save(); render(); } return; }
   if (!R) return;
@@ -450,7 +452,7 @@ function viewDone() {
 /* ---------- render and keys ---------- */
 function render() {
   const app = document.getElementById('app');
-  app.innerHTML = S.run ? viewRun() : S.done ? viewDone() : viewList();
+  app.innerHTML = S.run && !LIST ? viewRun() : S.done ? viewDone() : viewList();
   const ta = document.getElementById('ta');
   if (ta) { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }
   else { const go = document.getElementById('go'); if (go) go.focus(); }
