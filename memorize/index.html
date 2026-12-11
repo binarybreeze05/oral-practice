@@ -74,7 +74,7 @@ textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--acce
 .acc { background: var(--acc); border-radius: 3px; }
 .miss { background: var(--miss); color: var(--miss-ink); border-radius: 3px; text-decoration: underline; }
 .extra { color: var(--miss-ink); text-decoration: line-through; }
-.res { margin: 8px 0; padding: 8px 10px; border-left: 4px solid var(--good); background: #161b24; }
+.res { margin: 10px 0; padding: 10px 12px; border-left: 4px solid var(--good); background: #161b24; }
 .res.bad { border-left-color: var(--miss-ink); }
 .res .yt { color: var(--soft); font-size: 14px; margin-top: 4px; }
 .score { font-size: 17px; font-weight: 700; }
@@ -86,14 +86,30 @@ textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--acce
 .outline { margin: 6px 0 10px; padding-left: 20px; color: var(--soft); }
 /* 2026-12-11 (Min): the unit is the whole answer: cues on the left, one box for the whole answer on the right */
 .pass { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; align-items: start; }
-.pass .cues .en { margin: 8px 0 0; } .pass .cues .cue { font-size: 17px; margin: 0; } .pass .cues .fr { margin: 0; }
-.pass .cues .known { font-size: 12.5px; color: var(--soft); }
-.pass .cues .gap { height: 14px; }
+/* 2026-12-11 (Min: "very congested and dense"): paragraphs labelled and spaced, each sentence (pair) on its own band */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--soft); padding: 0 0 8px; border-bottom: 1px solid var(--rule); }
+.plabel { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 26px 0 2px; }
+.cols + .para .plabel, .cues > .para:first-child .plabel { margin-top: 14px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; padding: 12px 0; border-top: 1px solid #262c38; }
+.plabel + .pair, .plabel + .sent { border-top: 0; }
+.pair .en { margin: 0; font-size: 16px; line-height: 1.6; color: var(--soft); }
+.pair .fr { margin: 0; font-size: 18px; line-height: 1.7; }
+.cues .sent { padding: 10px 0; border-top: 1px solid #262c38; }
+.cues .en { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--soft); }
+.cues .cue { font-size: 17px; line-height: 1.6; margin: 4px 0 0; color: #d4dae6; }
+.cues .fr { margin: 4px 0 0; font-size: 18px; line-height: 1.65; }
+.cues .known { font-size: 12.5px; color: var(--soft); margin-top: 3px; }
+.cues .plabel + .sent { border-top: 0; }
+@media (max-width: 700px) { .cols { display: none; } .pair { grid-template-columns: 1fr; gap: 6px; } }
+.chip.done { background: #183a28; color: var(--good); border: 1px solid var(--good); }
+tr.isdone .pr, tr.isdone .meta { opacity: .6; }
+.rowacts { white-space: nowrap; }
 .pass .typer { position: sticky; top: 10px; }
 .pass textarea { min-height: 62vh; }
-.res-gap { height: 10px; }
+.res .en { margin: 0 0 4px; }
 @media (max-width: 900px) { .pass { grid-template-columns: 1fr; } .pass .typer { position: static; } .pass textarea { min-height: 340px; } }
-.outline li.pstart { margin-top: 10px; }
+.outline li { margin: 0 0 4px; } .outline li.pstart { margin-top: 20px; }
 .foot { margin-top: 26px; color: var(--faint); font-size: 13px; }
 .bar { height: 6px; background: #2a303c; border-radius: 3px; overflow: hidden; margin: 8px 0 2px; }
 .bar i { display: block; height: 100%; background: var(--accent); }
@@ -222,12 +238,13 @@ function fmtWhen(t) { const d = new Date(t), now = new Date();
 function status(c) {
   const a = st(c.id), now = Date.now();
   if (S.run && S.run.id === c.id) return { cls: 'run', txt: 'in progress' };
+  if (a.done) return { cls: 'done', txt: `done ✓ · marked ${fmtWhen(a.done)}` };   // 2026-12-11 (Min): marked done by hand
   if (!a.r) return { cls: '', txt: 'new' };
   if (a.due <= now) return { cls: 'due', txt: 'due now' };
   return { cls: 'ok', txt: `learned ×${a.r} · next ${fmtWhen(a.due)}` };
 }
 function pickNext() {
-  const now = Date.now(), pool = CARDS.filter(inView);   // 2026-12-10: only the chosen section (All = every card)
+  const now = Date.now(), pool = CARDS.filter(inView).filter(c => !st(c.id).done);   // 2026-12-10: only the chosen section; 11 Dec: not the ones marked done
   if (S.run) return { c: BY[S.run.id], kind: S.run.kind, cont: true };
   const due = pool.filter(c => st(c.id).r && st(c.id).due <= now).sort((x, y) => st(x.id).due - st(y.id).due);
   if (due.length) return { c: due[0], kind: 'relearn' };
@@ -236,14 +253,14 @@ function pickNext() {
   const soon = pool.slice().sort((x, y) => st(x.id).due - st(y.id).due)[0];
   return { c: soon, kind: 'extra' };
 }
-function kindFor(c) { const a = st(c.id); return !a.r ? 'learn' : (a.due <= Date.now() ? 'relearn' : 'extra'); }
+function kindFor(c) { const a = st(c.id); return a.done ? 'extra' : !a.r ? 'learn' : (a.due <= Date.now() ? 'relearn' : 'extra'); }
 
 /* ---------- list view ---------- */
 function viewList() {
   const nx = pickNext(), now = Date.now(), M = DATA.meta;
   const pool = CARDS.filter(inView), F = view();   // 2026-12-10: counts for the chosen section (All = every card)
-  const learned = pool.filter(c => st(c.id).r), dueN = learned.filter(c => st(c.id).due <= now).length;
-  const newLeft = pool.filter(c => !st(c.id).r), learnedAll = CARDS.filter(c => st(c.id).r);   // pace from every learned answer
+  const learned = pool.filter(c => st(c.id).r), dueN = learned.filter(c => !st(c.id).done && st(c.id).due <= now).length, doneN = pool.filter(c => st(c.id).done).length;
+  const newLeft = pool.filter(c => !st(c.id).r && !st(c.id).done), learnedAll = CARDS.filter(c => st(c.id).r);   // pace from every learned answer
   const lw = learnedAll.reduce((s, c) => s + c.words, 0), lms = learnedAll.reduce((s, c) => s + st(c.id).learnMs, 0);
   const pace = lms > 60000 ? lw / (lms / 60000) : 0, nw = newLeft.reduce((s, c) => s + c.words, 0);
   const verb = { learn: 'Learn', relearn: 'Relearn', extra: 'Extra recall' }[nx.kind];
@@ -258,7 +275,7 @@ function viewList() {
   const SECN = { EA: ['Section A', 'continue the news story'], EB: ['Section B', 'letter to the newspaper'] };
   const secName = x => (SECN[x] || [x])[0];
   const other = F === 'ALL' ? null : SECS.find(x => x !== F);   // the hidden section: say when it has answers due
-  const otherDue = other ? CARDS.filter(c => secOf(c) === other && st(c.id).r && st(c.id).due <= now).length : 0;
+  const otherDue = other ? CARDS.filter(c => secOf(c) === other && !st(c.id).done && st(c.id).r && st(c.id).due <= now).length : 0;
   const filt = SECS.length < 2 ? '' : `<div class="filt"><div class="seg" role="group" aria-label="Show">${
     [['ALL', 'All'], ...SECS.map(x => [x, secName(x)])].map(([v, t]) =>
       `<button data-act="filter" data-f="${v}"${F === v ? ' class="on"' : ''} aria-pressed="${F === v}">${t}</button>`).join('')}</div>${
@@ -272,7 +289,7 @@ function viewList() {
   <div class="prompt">${esc(nx.c.prompts[0].en)}</div></div>
   <button class="primary" id="go" data-act="go">${nx.cont ? 'Continue' : 'Start'} (Enter)</button></div>`
   : `<div class="box next"><div class="what"><b>Nothing to learn here yet.</b> <span class="hint">· answers arrive as they pass every check in TEF Writer</span></div></div>`}
-  <div class="stats"><span>Learned <b>${learned.length}/${pool.length}</b></span><span>Due now <b>${dueN}</b></span>
+  <div class="stats"><span>Learned <b>${learned.length}/${pool.length}</b></span>${doneN ? `<span>Marked done <b>${doneN}</b></span>` : ''}<span>Due now <b>${dueN}</b></span>
   <span>Today <b>${mins(S.days[today()] || 0)} min</b></span>
   ${pace ? `<span>Your pace <b>${pace.toFixed(1)} words/min</b> · ${newLeft.length ? `the ${newLeft.length} new left ≈ <b>${fmtDur(nw / pace * 60000)}</b>` : 'no new answers left here'}</span>`
     : `<span>Your pace shows after the first answer</span>`}</div>
@@ -280,7 +297,8 @@ function viewList() {
   <li>Start always takes what is due first, then the next new answer.</li>
   <li>New answer: read it, then the whole answer from first letters → every other first letter → English only → the prompt alone. Each step until you get the whole answer right once.</li>
   <li>Relearn each answer 3 hours later, again tomorrow after sleep, then 2 and 4 days later: the whole answer from the prompt; if you miss anything, the whole answer again from your English until it is right once.</li>
-  <li>Accent slips show in yellow and still count; missing or wrong words in red.</li></ol>
+  <li>Accent slips show in yellow and still count; missing or wrong words in red.</li>
+  <li>“mark done” on a prompt in the list: Start skips it and no relearn comes due for it (“undo” brings it back; “recall” still lets you practise it).</li></ol>
   <details><summary>Why this works (sources)</summary><div class="why">
   <p><b>Type it from memory, never just reread.</b> Recalling beats rereading for what you still know a week later (Roediger &amp; Karpicke 2006; Karpicke &amp; Roediger 2008, <i>Science</i>). It is what med students do with Anki.</p>
   <p><b>First letters that vanish.</b> Full French → first letter of every word → of every other word → English only. From memory rehabilitation (the method of vanishing cues, Glisky, Schacter &amp; Tulving 1986) and the actors' first-letter trick.</p>
@@ -306,10 +324,12 @@ function viewList() {
     }
     cs.forEach(c => { k++; i++;
       const s = status(c);
-      const btn = `<button class="link" data-act="open" data-id="${c.id}">${S.run && S.run.id === c.id ? 'continue' : { learn: 'learn', relearn: 'relearn', extra: 'recall' }[kindFor(c)]}</button>`;
+      const dn = !!st(c.id).done, busy = S.run && S.run.id === c.id;
+      const btn = `<span class="rowacts"><button class="link" data-act="open" data-id="${c.id}">${busy ? 'continue' : { learn: 'learn', relearn: 'relearn', extra: 'recall' }[kindFor(c)]}</button>${
+        busy ? '' : `<button class="link" data-act="markdone" data-id="${c.id}" title="${dn ? 'Bring it back: Start picks it again and relearns come due' : 'You know it: Start skips it and no relearn comes due'}">${dn ? 'undo' : 'mark done'}</button>`}</span>`;
       h += row(k, c.keys.length > 1 ? c.keys[0] : name(c), c.prompts[0].en,
         `helps ${c.helps.length} prompts · ${c.words} words · ${c.S.length} sentences${c.new_words != null ? ` · ${c.new_words} new word${c.new_words === 1 ? '' : 's'}` : ''}`,
-        `<span class="chip ${s.cls}">${esc(s.txt)}</span>`, btn);
+        `<span class="chip ${s.cls}">${esc(s.txt)}</span>`, btn, dn ? 'isdone' : '');
       c.keys.slice(1).forEach((key, j) => { k++;
         h += row(k, key, c.prompts[j + 1].en, `same answer as ${esc(c.keys[0])} (the French is identical): learn it once`,
           `<span class="chip ${s.cls}">${esc(s.txt)}</span>`, btn, 'twin'); }); });
@@ -349,6 +369,7 @@ function finish(R, c) {
 function act(what, el) {
   const R = S.run, c = R && BY[R.id];
   if (what === 'go') { const nx = pickNext(); if (nx.c) start(nx.c, nx.kind); return; }
+  if (what === 'markdone') { const a = st(el.dataset.id); if (a.done) delete a.done; else a.done = Date.now(); save(); render(); return; }   // 2026-12-11 (Min)
   if (what === 'open') { const c2 = BY[el.dataset.id]; start(c2, S.run && S.run.id === c2.id ? S.run.kind : kindFor(c2)); return; }
   if (what === 'home') { LIST = !!S.run; S.done = null; save(); render(); return; }
   if (what === 'filter') { S.filter = el.dataset.f; save(); render(); return; }   // 2026-12-10: All / Section A / Section B
@@ -396,7 +417,7 @@ function header(c, R, stepTxt) {
 function resultBlock(c, L) {
   const g = L.g; let h = `<div class="score ${g.pass ? 'pass' : 'fail'}">${g.pass ? 'Right' : 'Not yet'} · ${g.right}/${g.tot} words</div>`;
   L.idxs.forEach((k, x) => { const r = g.res[k];
-    if (x && L.idxs.length > 1 && c.S[k].p !== c.S[L.idxs[x - 1]].p) h += '<div class="res-gap"></div>';
+    if (L.idxs.length > 1 && c.P.length > 1 && (!x || c.S[k].p !== c.S[L.idxs[x - 1]].p)) h += `<div class="plabel">Paragraph ${c.S[k].p + 1} of ${c.P.length}</div>`;
     h += `<div class="res ${r.pass ? '' : 'bad'}">${L.idxs.length > 1 ? `<div class="en">${esc(c.S[k].en)}</div>` : ''}
     <div class="fr">${marked(c.S[k].fr, r.stat)}</div>
     ${r.extra.length ? `<div class="yt">Extra words you typed: <span class="extra">${esc(r.extra.join(' '))}</span></div>` : ''}</div>`; });
@@ -409,10 +430,10 @@ function resultBlock(c, L) {
 function viewRun() {
   const R = S.run, c = BY[R.id];
   if (R.phase === 'read') {
-    let h = header(c, R, 'read it once') + `<div class="box">${promptBox(c)}</div><div class="box"><div class="side">`;
-    c.P.forEach((p, pi) => { if (pi) h += '<div class="gap"></div>';
-      p.forEach(k => { h += `<div class="en big">${esc(c.S[k].en)}</div><div class="fr">${esc(c.S[k].fr)}</div>`; }); });
-    return h + `</div><div class="row"><button class="primary" id="go" data-act="begin">Start (Enter)</button>
+    let h = header(c, R, 'read it once') + `<div class="box">${promptBox(c)}</div><div class="box"><div class="cols"><span>Your English</span><span>French</span></div>`;
+    c.P.forEach((p, pi) => { h += `<div class="para"><div class="plabel">Paragraph ${pi + 1} of ${c.P.length}</div>`;
+      p.forEach(k => { h += `<div class="pair"><div class="en">${esc(c.S[k].en)}</div><div class="fr">${esc(c.S[k].fr)}</div></div>`; }); h += '</div>'; });
+    return h + `<div class="row"><button class="primary" id="go" data-act="begin">Start (Enter)</button>
       <span class="hint">Read the story for what each sentence does; no need to learn it here.</span></div></div>`;
   }
   if (R.phase === 'drill') {                       // 2026-12-11: the whole answer at one level, paragraphed
@@ -420,12 +441,13 @@ function viewRun() {
     let h = header(c, R, step) + '<div class="box">';
     if (R.last) return h + resultBlock(c, R.last) + '</div>';
     let cues = '<div class="cues">';
-    c.P.forEach((p, pi) => { if (pi) cues += '<div class="gap"></div>';
+    c.P.forEach((p, pi) => { cues += `<div class="para"><div class="plabel">Paragraph ${pi + 1} of ${c.P.length}</div>`;
       p.forEach(k => { const s = c.S[k], kn = R.after !== 'done' && L < 3 ? knownIn(c, k) : null;
-        cues += `<div class="en">${esc(s.en)}</div>`;
+        cues += `<div class="sent"><div class="en">${esc(s.en)}</div>`;
         if (kn) cues += `<div class="known">already learned word for word in ${esc(kn)}: English only</div>`;
         else if (L === 0) cues += `<div class="fr">${esc(s.fr)}</div>`;
-        else if (L < 3) cues += `<div class="cue">${cue(s.fr, L)}</div>`; }); });
+        else if (L < 3) cues += `<div class="cue">${cue(s.fr, L)}</div>`;
+        cues += '</div>'; }); cues += '</div>'; });
     cues += '</div>';
     if (L === 0) return h + cues + `<div class="row"><button class="primary" id="go" data-act="seen">Hide it (Enter)</button></div></div>`;
     return h + `<div class="pass">${cues}<div class="typer"><textarea id="ta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="fr"
