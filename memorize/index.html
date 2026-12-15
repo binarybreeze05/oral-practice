@@ -146,6 +146,12 @@ body.wide .wrap { max-width: 1480px; padding: 14px 22px 14px; }
 .clk.over { color: var(--miss-ink); }
 .ws .cues .kw { font: 600 15px var(--f-ui); color: var(--ink); letter-spacing: .01em; }
 .ws .cues .beat { font: 600 16px var(--f-ui); color: var(--ink); padding: 6px 0 10px; }
+.say { padding: 18px 4px; } .say .big { font: 600 20px var(--f-ui); margin-bottom: 6px; } .say .hint { margin-bottom: 18px; }
+.rv .s { font: 17px/1.55 var(--f-text); padding: 8px 10px; border-radius: 8px; cursor: pointer; display: flex; gap: 10px; }
+.rv .s:hover { background: #232937; } .rv .s.missed { background: var(--miss); color: var(--miss-ink); }
+.rv .s .sn, .pane-b > .sent .sn { color: var(--faint); font: 600 13px var(--f-ui); min-width: 18px; }
+.pane-b .kw { font: 600 15px var(--f-ui); } .pane-b .beat { font: 600 16px var(--f-ui); padding: 6px 0 10px; }
+.pane-b > .sent { display: flex; gap: 10px; padding: 6px 0; } .pane-b > .sent.lead { opacity: .75; }
 .ws .cues .sent.lead { opacity: .75; border-left: 3px solid var(--accent-soft); padding-left: 8px; }
 </style>
 </head>
@@ -242,6 +248,36 @@ function partIdxs(c, R) {                         // what this step types: the m
   if (R.fix && R.fix.length) return R.fix.slice();
   const u = R.u || 0, sm = R.after === 'full' && R.lvl >= 1 ? seamOf(c, u) : null;
   return (sm != null ? [sm] : []).concat(c.U[u]);
+}
+
+/* ---------- 2026-12-15 (Min: "massively ... increase the memorization speed ... without just adding bloat"): recitation.
+   The people with real verbatim results learn by voice: Quran memorisers recite a verse, then the verses so far, then the
+   page; Basinger learned Paradise Lost aloud in 60-word chunks; Ebbinghaus read a stanza until the first perfect recall.
+   Spoken recall teaches as much as typed recall (Putnam & Roediger 2013) at about 5x the speed; it must be checked against
+   the text sentence by sentence (people over-score otherwise: Lipko et al. 2009); speaking does not train spelling, so the
+   missed sentences are retyped and each answer gets a cold typed run (3 h after learning, then every 3 days, Dec 21, 22). */
+const WPM_SAY = 110;
+const saySecs = (c, idxs) => Math.ceil(idxs.reduce((s, k) => s + toks(c.S[k].fr).length, 0) * 60 / WPM_SAY) + 10;
+function groupsOf(c, u) {                         // the chains of a part: its paragraphs (a one-sentence paragraph joins its neighbour)
+  const gs = c.UP[u].map(pi => c.P[pi].slice());
+  for (let i = 0; i < gs.length; i++) if (gs.length > 1 && gs[i].length < 2) {
+    if (i < gs.length - 1) gs[i + 1] = gs[i].concat(gs[i + 1]); else gs[i - 1] = gs[i - 1].concat(gs[i]);
+    gs.splice(i, 1); i = -1;
+  }
+  const sm = seamOf(c, u); if (sm != null) gs[0] = [sm].concat(gs[0]);   // part 2 on: the chain starts with the join
+  return gs;
+}
+const chainStart = (c, u, g) => g === 0 && seamOf(c, u) != null ? 2 : 1;
+function oralIdxs(c, R) {
+  if (R.ofix && R.ofix.length) return R.ofix.slice();
+  if (R.phase === 'chain') return groupsOf(c, R.u || 0)[R.g || 0].slice(0, R.k || 1);
+  if (R.phase === 'part') { const sm = seamOf(c, R.u || 0); return (sm != null ? [sm] : []).concat(c.U[R.u || 0]); }
+  return c.S.map((_, k) => k);                    // 'whole': the whole answer from the prompt
+}
+const ORAL = { chain: 1, part: 1, whole: 1 };
+function typedDue(a) {                            // a cold typed run is due: never typed yet, 3 days since, or an exam morning
+  const now = new Date(), day = now.toLocaleDateString('en-CA'), d0 = new Date(now); d0.setHours(0, 0, 0, 0);
+  return !a.lastTyped || Date.now() - a.lastTyped >= 72 * 3600e3 || (FINALS.some(f => f.toLocaleDateString('en-CA') === day) && a.lastTyped < +d0);
 }
 
 /* ---------- words and grading ---------- */
@@ -382,15 +418,16 @@ function viewList() {
     : `<span>Your pace shows after the first answer</span>`}</div>
   <div class="box"><b>The plan</b><ol class="plan">
   <li>Start takes what is due first, then an answer you left open, then the next new answer. Open any answer in the list at any time: each keeps its place.</li>
-  <li>New answer, part by part (a Section A answer is one part; a Section B letter is paragraphs 1–2, each body paragraph, then the last three): see it once → every other first letter → English only → English keywords → paragraph beats. Then the whole answer from the prompt alone, against the exam's clock (Section A 25 min, Section B 35 min).</li>
-  <li>From part 2 of a letter, each part starts with the last sentence of the part before, so the joins get practised.</li>
-  <li>A miss: only the sentences you missed, from your English, then on. What you got right is never retyped.</li>
-  <li>Relearn: the whole answer from the prompt. It moves on (3 h, 20 h, 1 day, then every 2 days) only when your first try is at least 97% right; otherwise it comes back in 3 hours. Every answer comes back on the mornings of Dec 21 and Dec 22. Nothing comes due between 23:00 and 08:00.</li>
-  <li>Accent slips show in yellow and count, except à, où, là and the é endings, which are mistakes in the exam.</li>
+  <li><b>Say it, don't type it.</b> New answer, part by part: read it aloud once → build it sentence by sentence (say 1, then 1–2, then 1–3 …, each from memory, checked against the text) → the whole part from one line per paragraph until one perfect run → the whole answer from the prompt. A Section A answer is one part; a letter is paragraphs 1–2, each body paragraph, the last three, each starting with the last sentence of the part before.</li>
+  <li>After each spoken try, check it against the French and click what you missed: only those come back. Sentences missed in the run from the prompt are retyped, for the spelling.</li>
+  <li>Typed: each answer once cold from the prompt 3 hours after learning, then every 3 days and on Dec 21 and Dec 22, against the exam clock (25 / 35 min). Other relearns are spoken from the prompt (a few minutes).</li>
+  <li>A relearn moves on (3 h, 20 h, 1 day, then every 2 days) only when at least 97% was right first time; otherwise it comes back in 3 hours. Nothing comes due between 23:00 and 08:00.</li>
+  <li>In typed runs, accent slips show in yellow and count, except à, où, là and the é endings.</li>
   <li>“mark done” on a prompt in the list: Start skips it and no relearn comes due for it (“undo” brings it back).</li></ol>
   <details><summary>Why this works (sources)</summary><div class="why">
   <p><b>Type it from memory, never just reread.</b> Recalling beats rereading for what you still know a week later (Roediger &amp; Karpicke 2006; Karpicke &amp; Roediger 2008, <i>Science</i>).</p>
-  <p><b>Cues that vanish, on both sides.</b> Full French → every other first letter → your English → its keywords → one line per paragraph → the prompt alone. The method of vanishing cues (Glisky, Schacter &amp; Tulving 1986): each step a little harder, never a cliff.</p>
+  <p><b>Say it aloud.</b> Spoken recall teaches as much as typed recall (Putnam &amp; Roediger 2013, <i>Memory &amp; Cognition</i>) and is about five times faster; silent recall is weaker for long texts (Rivers et al. 2025). Checking each sentence against the text keeps the self-check honest (Lipko et al. 2009).</p>
+  <p><b>Build it the way memorisers do.</b> Quran memorisers recite a verse, then the verses so far, then the page; John Basinger learned all of <i>Paradise Lost</i> aloud in 60-word chunks (Seamon et al. 2010); Ebbinghaus read a stanza until the first perfect recall, and relearning it the next day cost about half (1885).</p>
   <p><b>Right once, then again later.</b> Successive relearning (Rawson, Dunlosky &amp; Sciartelli 2013); relearning after a night's sleep (Mazza et al. 2016). With the exam a week away, the best gap is about a day (Cepeda et al. 2008).</p>
   <p><b>Meaning first.</b> Your own English and the paragraph beats are the cue: actors learn what each line does, in beats (Noice 1992).</p>
   <p><b>${M.order_detail ? 'Learning order.' : 'Most useful first.'}</b> ${M.order_detail ? esc(M.order_detail) : ''} A sentence you already learned word for word in another answer (greeting, thanks, sign-off) starts at English only.</p>
@@ -430,7 +467,8 @@ function viewList() {
 
 /* ---------- runs ---------- */
 function start(c, kind) {                         // 2026-12-15 (Min): never asks, never loses: each answer keeps its own run
-  if (!S.runs[c.id]) S.runs[c.id] = kind === 'learn' ? { id: c.id, kind, phase: 'see', u: 0, after: 'full' } : { id: c.id, kind, phase: 'full' };
+  if (!S.runs[c.id]) S.runs[c.id] = kind === 'learn' ? { id: c.id, kind, oral: true, phase: 'see', u: 0, after: 'full' }
+    : { id: c.id, kind, oral: true, phase: typedDue(st(c.id)) ? 'full' : 'whole' };
   S.cur = c.id; S.done = null; S.runs[c.id].touched = Date.now(); t0 = Date.now(); stepT0 = Date.now(); save(); render();
 }
 function knownIn(c, k) {                         // another card already learned that has this exact French sentence
@@ -457,6 +495,7 @@ function nextLabel(c, R) {                        // what nextStep() will do, wi
 const words20 = (c, idxs) => Math.ceil(idxs.reduce((s, k) => s + toks(c.S[k].fr).length, 0) * 3);   // seconds at 20 words a minute
 function finish(R, c) {
   const a = st(c.id), now = Date.now(), f = R.first, good = !!f && f.right / f.tot >= PASS;
+  if (R.typedFull) a.lastTyped = now;
   if (R.kind === 'learn') { a.r = Math.max(a.r, 1); a.due = nextDue(now, GAPS_H[0]); }
   else if (R.kind === 'relearn') {
     if (good) { a.r++; a.due = nextDue(now, GAPS_H[Math.min(a.r, GAPS_H.length) - 1]); }
@@ -482,13 +521,37 @@ function act(what, el) {
     ta.selectionStart = ta.selectionEnd = s + ch.length; ta.focus(); R.draft = ta.value; save(); return; }
   if (what === 'skipcue') { if (R.lvl < 4) R.lvl++; R.draft = ''; stepT0 = Date.now(); save(); render(); return; }
   tick(R.kind);
-  if (what === 'seen') { R.phase = 'drill'; R.lvl = 1; stepT0 = Date.now(); }
+  if (what === 'seen') { if (R.oral) { R.phase = 'chain'; R.g = 0; R.k = chainStart(c, R.u || 0, 0); } else { R.phase = 'drill'; R.lvl = 1; } stepT0 = Date.now(); }
+  else if (what === 'reveal') { R.rv = true; R.mk = []; R.took = Date.now() - stepT0; }
+  else if (what === 'mark') { const k = +el.dataset.k; R.mk = (R.mk || []).includes(k) ? R.mk.filter(x => x !== k) : (R.mk || []).concat(k); }
+  else if (what === 'ocont') {                     // after checking a spoken recall against the text
+    const missed = (R.mk || []).slice(), idxs = oralIdxs(c, R); R.rv = false; R.mk = []; stepT0 = Date.now();
+    if (R.phase === 'chain') {                     // a miss: the same chain again; right: one more sentence, next paragraph, then the part
+      if (!missed.length) {
+        const gs = groupsOf(c, R.u || 0);
+        if (R.k < gs[R.g].length) R.k++;
+        else if (R.g < gs.length - 1) { R.g++; R.k = chainStart(c, R.u || 0, R.g); }
+        else { R.phase = 'part'; R.ofix = null; }
+      }
+    } else if (R.phase === 'part') {               // the whole part from its beats until one perfect run
+      if (R.ofix && R.ofix.length) R.ofix = missed.length ? missed : null;
+      else if (missed.length) R.ofix = missed;
+      else if ((R.u || 0) < c.U.length - 1) { R.u = (R.u || 0) + 1; R.phase = 'see'; R.g = 0; R.k = 1; }
+      else R.phase = 'whole';
+    } else if (R.phase === 'whole') {               // the whole answer from the prompt: misses are retyped (spelling), then done
+      if (!R.first) { const tot = idxs.reduce((s, k) => s + toks(c.S[k].fr).length, 0), lost = missed.reduce((s, k) => s + toks(c.S[k].fr).length, 0);
+        R.first = { right: tot - lost, tot, missed: missed.length }; R.fullMs = R.took || null; }
+      if (missed.length) { R.phase = 'drill'; R.lvl = 2; R.after = 'done'; R.redo = [0]; R.fix = missed; }
+      else finish(R, c);
+    }
+  }
   else if (what === 'check') {
     const ta = document.getElementById('ta'), text = ta.value;
     if (!text.trim()) { ta.focus(); return; }
     const idxs = R.phase === 'drill' ? partIdxs(c, R) : c.S.map((_, k) => k);
     const g = grade(c, idxs, text), took = Date.now() - stepT0;
     if (R.phase === 'full' && !R.first) { R.first = { right: g.right, tot: g.tot, missed: g.missed.length }; R.fullMs = took; }
+    if (R.phase === 'full') R.typedFull = true;
     R.last = { phase: R.phase, lvl: R.lvl, idxs, text, g, took, fix: !!(R.fix && R.fix.length) }; R.draft = '';
   }
   else if (what === 'cont') {
@@ -542,6 +605,7 @@ function viewRun() {
     return h + `<div class="row"><button class="primary" id="go" data-act="seen">Hide it and start typing (Enter)</button>
       <span class="hint">Read for what each sentence does; then it disappears.</span></div></div>`;
   }
+  if (R.oral && ORAL[R.phase]) return oralView(c, R);
   if (R.phase === 'drill') {
     const L = R.lvl || 1, idxs = partIdxs(c, R), fix = !!(R.fix && R.fix.length);
     const lvl = fix ? Math.min(L, 2) : L;          // missed sentences come back with your English
@@ -576,6 +640,37 @@ function viewRun() {
     return h + workspace('The prompt', promptBox(c), 'Write the whole answer in French, as in the exam', '');
   }
   return '';
+}
+function oralView(c, R) {                         // say it aloud, check it against the text, mark what you missed
+  const idxs = oralIdxs(c, R), u = R.u || 0, fix = !!(R.ofix && R.ofix.length), sm = seamOf(c, u);
+  const where = multi(c) && R.phase !== 'whole' ? `part ${u + 1} of ${c.U.length} (${partLabel(c, u)}) · ` : '';
+  const what = fix ? `${idxs.length} missed sentence${idxs.length > 1 ? 's' : ''} · from your English`
+    : R.phase === 'chain' ? `chain: sentences 1–${idxs.length} of ${groupsOf(c, u)[R.g || 0].length}${groupsOf(c, u).length > 1 ? ` · paragraph group ${(R.g || 0) + 1} of ${groupsOf(c, u).length}` : ''}`
+    : R.phase === 'part' ? 'the whole part from its beats, until one perfect run' : `the whole ${multi(c) ? 'letter' : 'answer'} from the prompt, aloud`;
+  let h = header(c, R, where + what, saySecs(c, idxs));
+  let left = '', n = 0;
+  if (R.phase === 'whole' && !fix) left = promptBox(c);
+  else if (R.phase === 'part' && !fix) {
+    if (sm != null) left += `<div class="sent lead"><span class="sn">↩</span><div class="en">the last sentence of the part before</div></div>`;
+    c.UP[u].forEach(pi => { left += `<div class="para"><div class="plabel">Paragraph ${pi + 1} of ${c.P.length} · ${c.P[pi].length} sentence${c.P[pi].length > 1 ? 's' : ''}</div><div class="beat">${esc(c.beats[pi] || '')}</div></div>`; });
+  } else idxs.forEach((k, i) => { n++; const s = c.S[k], newest = R.phase === 'chain' && i === idxs.length - 1;
+    left += `<div class="sent${k === sm && !fix ? ' lead' : ''}"><span class="sn">${n}</span><div>${k === sm && !fix ? '<div class="hint">the last sentence of the part before</div>' : ''}`
+      + (fix || newest ? `<div class="en">${esc(s.en)}</div>` : `<div class="kw">${esc(s.kw || '')}</div>`) + '</div></div>'; });
+  let right;
+  if (!R.rv) right = `<div class="say"><div class="big">Say it aloud, from memory${fix ? ': only these sentences' : ''}.</div>
+    <div class="hint">As if you were telling someone, every word. Then check it against the text.</div>
+    <button class="primary" id="go" data-act="reveal">Check (Space)</button></div>`;
+  else {
+    let lp = -2; right = `<div class="hint">Click each sentence you got wrong or left out (or press its number). Accents don't count here; the typed runs check spelling.</div><div class="rv">`;
+    idxs.forEach((k, i) => { const s = c.S[k];
+      if (idxs.length > 3 && s.p !== lp) right += `<div class="plabel">Paragraph ${s.p + 1} of ${c.P.length}</div>`; lp = s.p;
+      right += `<div class="s${(R.mk || []).includes(k) ? ' missed' : ''}" data-act="mark" data-k="${k}"><span class="sn">${i + 1}</span>${esc(s.fr)}</div>`; });
+    const m = (R.mk || []).length;
+    right += `</div><div class="row"><button class="primary" id="go" data-act="ocont">${m ? `${m} missed: ${R.phase === 'whole' && !fix ? 'retype them' : 'say again'}` : 'All right: next'} (Enter)</button>
+      <span class="hint">${clock(R.took || 0)}</span></div>`;
+  }
+  return h + `<div class="ws"><section class="pane"><div class="pane-h"><span>${fix ? 'Your English · the sentences you missed' : R.phase === 'chain' ? 'Keywords · your English for the new sentence' : R.phase === 'part' ? 'What each paragraph does' : 'The prompt'}</span></div><div class="pane-b">${left}</div></section>
+  <section class="pane"><div class="pane-h"><span>${R.rv ? 'Check: the French' : 'Say it'}</span></div><div class="pane-b">${right}</div></section></div>`;
 }
 function workspace(leftTitle, leftHtml, placeholder, extra) {
   const R = run();
@@ -614,6 +709,11 @@ function render() {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) { e.preventDefault(); act(b.dataset.act, b); } });
 document.addEventListener('keydown', e => {
+  const R0 = run();
+  if (R0 && R0.oral && ORAL[R0.phase] && e.target.tagName !== 'TEXTAREA' && !e.metaKey && !e.ctrlKey) {
+    if (e.key === ' ' && !R0.rv) { e.preventDefault(); act('reveal'); return; }
+    if (R0.rv && /^[1-9]$/.test(e.key)) { const ix = oralIdxs(BY[R0.id], R0)[+e.key - 1]; if (ix != null) { e.preventDefault(); act('mark', { dataset: { k: ix } }); } return; }
+  }
   if (e.key !== 'Enter' || e.isComposing) return;
   const ta = e.target.id === 'ta' ? e.target : null;
   if (ta) {
