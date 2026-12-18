@@ -243,7 +243,7 @@ Object.values(S.runs).forEach(r => {           // 2026-12-18: a run from the ear
   Object.keys(r).forEach(x => { if (!['id', 'kind', 'touched', 'ms'].includes(x)) delete r[x]; });
   Object.assign(r, { v: 2, stage: learnLeft ? 1 : 7, u, round: 1, filled: [], vals: {} });
 });
-if (S.cur && !S.runs[S.cur]) S.cur = null;
+S.cur = null; S.done = null;                      // 2026-12-18 (Min): the link always opens the list; Continue picks the open answer up
 if (!['ALL', 'EA', 'EB'].includes(S.filter)) S.filter = 'ALL';
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 // 2026-12-08: the combined page takes over the progress of the old Section A and B pages
