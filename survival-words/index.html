@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Survival words · pilot</title>
+<style>
+:root { color-scheme: dark; }
+html, body { margin: 0; padding: 0; background: #1a1a1a; color: #d6d6d6; }
+html { min-height: 100%; }
+body { min-height: 100vh; font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 10px 14px 48px; box-sizing: border-box; }
+.hdr { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; color: #888; margin-bottom: 8px; border-bottom: 1px solid #2e2e2e; padding-bottom: 4px; }
+.hdr .t { font-weight: 600; color: #bcbcbc; letter-spacing: 0.02em; }
+.hdr .rd { color: #777; margin-left: 6px; font-weight: 500; }
+.hdr .right { display: flex; gap: 8px; align-items: baseline; }
+.hdr .s { font-variant-numeric: tabular-nums; }
+.hdr .tm { font-variant-numeric: tabular-nums; color: #666; min-width: 22px; text-align: right; }
+.hdr .tm.warn { color: #c08060; }
+.hdr .udo, .hdr .rst, .hdr .rso, .hdr .del { color: #555; cursor: pointer; user-select: none; }
+.hdr .udo:hover, .hdr .rst:hover, .hdr .rso:hover { color: #aaa; }
+.hdr .del:hover { color: #e07070; }
+.hdr .udo.off { color: #333; cursor: default; }
+.hdr .udo.off:hover { color: #333; }
+#blackout { position: fixed; inset: 0; background: #000; z-index: 9999; }
+.hidden { display: none !important; }
+.card { padding: 6px 0; }
+.ap-card { font-size: 11px; color: #666; margin-bottom: 5px; letter-spacing: 0.02em; }
+.ap-card.r2 { color: #aaa; }
+.ap-card.r3 { color: #c08060; }
+.face { font-size: 13px; line-height: 1.55; }
+.face h3 { font-size: 12.5px; margin: 9px 0 3px; color: #c0c0c0; font-weight: 600; }
+.face ul, .face ol { margin: 3px 0; padding-left: 22px; }
+.face li { margin: 1px 0; }
+.face p { margin: 5px 0; }
+.face strong { font-weight: 600; color: #eeeeee; }
+.face em { font-style: italic; color: #d0d0d0; }
+.face hr { border: 0; border-top: 1px solid #2e2e2e; margin: 7px 0; }
+.face .masked-response, .face .response-text, .face .fr { font-family: Georgia, "Times New Roman", serif; }
+.face .masked-response { letter-spacing: 0.05em; color: #d6d6d6; }
+.face .english { color: #888; font-style: italic; font-size: 12.5px; }
+.face audio { width: 100%; max-width: 480px; display: block; margin: 6px 0; }
+.face .prompt-audio, .face .response-audio, .face .audio-block { margin: 4px 0; }
+.btnrow { display: flex; gap: 6px; margin-top: 10px; }
+.btn { font: inherit; padding: 3px 9px; background: #292929; color: #d6d6d6; border: 1px solid #3a3a3a; border-radius: 3px; cursor: pointer; font-size: 12px; }
+.btn:hover { background: #333; }
+.btn:active { background: #3a3a3a; }
+.btn:focus { outline: 1px solid #555; outline-offset: 1px; }
+.btn.flip { background: #232323; }
+.empty { text-align: center; color: #888; padding: 36px 0; font-size: 12.5px; }
+.delnote { text-align: center; color: #666; font-size: 10.5px; margin-top: 18px; }
+.delnote a { color: #777; text-decoration: none; border-bottom: 1px dotted #555; cursor: pointer; }
+.delnote a:hover { color: #aaa; }
+
+/* --- study_or sentence cards --- */
+.thead{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:baseline;font-size:11px;margin:1px 0 10px;padding-bottom:6px;border-bottom:1px solid #2e2e2e}
+.thead .clab{font-weight:650;color:#cdd6e0}
+.thead .cfreq{color:#7a8896}
+.thead .cloc{margin-left:auto;color:#777;font-variant-numeric:tabular-nums}
+.thead .side{color:#5b6772;text-transform:uppercase;letter-spacing:.06em;font-size:9.5px;font-weight:600}
+.sline .en{font-size:14.5px;line-height:1.6;color:#e4e4e4}
+.sline .frx{font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1.62;color:#ececec}
+.sline .m{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px 9px;font-size:11px;font-variant-numeric:tabular-nums;align-items:center}
+
+/* Colours mirror the editor page exactly: wrong = red (FIXED),
+   idiomatic = amber (PARISIAN). */
+.k{font-weight:700;border-radius:4px;padding:1px 6px;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase}
+.k.wrong{background:#3a1416;color:#f87171}
+.k.idiomatic{background:#33240a;color:#fbbf24}
+/* Scope filter.  "fix" = cards whose sentence carried a red span (wrong
+   French); "polish" = the idiomatic-only cards (Parisian rewrites).  Progress
+   is keyed on the card id and shared across scopes AND across every study
+   deck, so a card drilled anywhere stays drilled everywhere; only the
+   rotation order and the round counter are per-deck-per-scope. */
+.scope{font-size:11px;color:#6b7683;letter-spacing:.02em}
+.scope a{color:#6b7683;text-decoration:none;padding:1px 5px;border-radius:3px;border:1px solid transparent}
+.scope a:hover{color:#c9d1d9;border-color:#3a3a3a}
+.scope a.on{color:#e6e6e6;background:#2c2c2c;border-color:#454545;font-weight:600}
+.scope .n{font-variant-numeric:tabular-nums;opacity:.7;margin-left:3px}
+/* "You said" — the raw sentence on the back.  Deliberately quieter than the
+   answer above it: smaller, dimmer, italic, and behind a red rule, so a
+   glance can never mistake it for the thing to produce. */
+.saidblock{margin-top:11px;padding:6px 0 0 9px;border-left:2px solid rgba(248,113,113,.35);font-size:12px;line-height:1.55}
+.saidblock .wl{color:#6b7683;text-transform:uppercase;letter-spacing:.05em;font-size:9.5px;display:block;margin-bottom:2px}
+.saidblock .said{margin:0;color:#8b8b8b;font-style:italic}
+
+/* --- ns decks: grouped cards, dynamic timer --- */
+.hdr .home{color:#666;text-decoration:none;margin-right:10px;font-size:11px;border:1px solid #333;border-radius:3px;padding:1px 6px}
+.hdr .home:hover{color:#bbb;border-color:#555}
+.face .grp{list-style:none;margin:6px 0 0;padding:0;counter-reset:it}
+.face .grp li{position:relative;padding:7px 0 7px 26px;border-top:1px solid #262626;counter-increment:it}
+.face .grp li:first-child{border-top:none}
+.face .grp li::before{content:counter(it);position:absolute;left:0;top:8px;width:18px;height:18px;border-radius:9px;background:#2a2a2a;color:#8a8a8a;font-size:10px;line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
+.face .grp.fr li::before{background:#2b2620;color:#b9a77e}
+.face .grp .en{font-size:14.5px;line-height:1.6;color:#e4e4e4}
+.face .grp .frx{font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1.62;color:#ececec}
+.face .grp .tags{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:10.5px;line-height:1.4}
+.face .grp .tags .st{color:#8fb3b6}.face .grp .tags .st b{font-family:ui-monospace,Menlo,monospace;font-weight:600;color:#b9a77e;margin-right:3px}
+.face .grp .tags .gr{color:#6f7780;font-style:italic}
+.face .grp .rid{display:block;margin-top:2px;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#666}
+.face .glabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#7fa6a9;margin:2px 0 2px}
+.face .big{font-size:22px;font-weight:700;color:#f0f0f0;letter-spacing:-.01em;margin-top:6px}
+.face .need{font-style:italic;color:#a9b1bb;font-size:14px;margin-top:4px}
+.face .ask{color:#7a8896;font-size:12.5px;margin-top:12px}
+.face .canon{font-size:17px;font-weight:600;line-height:1.45;color:#f2f2f2;margin-top:4px}
+.face .where{margin-top:12px;font-size:12.5px;color:#a9b1bb}.face .where b{color:#e0e0e0}
+.face .where .wl,.face .wl{display:block;color:#5b6772;text-transform:uppercase;letter-spacing:.06em;font-size:9.5px;font-weight:600;margin-bottom:2px}
+.face .grp.subs li{display:flex;justify-content:space-between;gap:12px}
+.face .grp.subs .sub{color:#e4e4e4;font-size:14px}.face .grp.subs .cnt{color:#7a8896;font-size:12px;white-space:nowrap}
+.face .also{color:#6f7780;font-size:11.5px;margin-top:10px;font-style:italic}
+.face .one{margin-top:8px}
+.face .one .en{font-size:17px;line-height:1.6;color:#e4e4e4}
+.face .one .frx{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.6;color:#ececec}
+.face .one .rid{display:block;margin-top:6px;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#666}
+.face .one .tags{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:10.5px;line-height:1.4}
+.face .one .tags .st{color:#8fb3b6}.face .one .tags .st b{font-family:ui-monospace,Menlo,monospace;font-weight:600;color:#b9a77e;margin-right:3px}
+.face .one .tags .gr{color:#6f7780;font-style:italic}
+.face mark{background:#2c4f52;color:#fff;border-radius:3px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.face .one.fr mark{background:#4a3f2a}
+.face .dim{color:#6c6c6c}
+/* --- ns decks: in-place card editing (e) --- */
+.hdr .edt{color:#555;cursor:pointer;user-select:none}.hdr .edt:hover{color:#aaa}
+.face [contenteditable=true]{outline:1px dashed #4a6b6e;outline-offset:4px;border-radius:2px;caret-color:#7fa6a9}
+.face [contenteditable=true]:focus{outline-color:#7fa6a9}
+
+/* ns decks: a card you've answered before tints the whole page, so new vs review is clear before you read anything */
+html, body { transition: background-color .25s ease; }
+html.seen, html.seen body { background: #14212b; }
+html.seen .hdr { border-bottom-color: #2b4352; }
+.seen-pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: #9fd0f0; background: #1e3646; border: 1px solid #36607a; border-radius: 999px; padding: 1px 9px; margin-bottom: 7px; }
+
+/* --- TCF prompt decks: deck header, two-line front, element line --- */
+.dh{margin:0 0 12px;padding:7px 10px;border:1px solid #2e2e2e;border-radius:6px;background:#1e1e1e;font-size:12.5px}
+.dh>summary{cursor:pointer;color:#bcbcbc;font-weight:600;font-size:11.5px;line-height:1.7}
+.dh .lv,.face .lv{font-size:10.5px;font-weight:700;padding:0 5px;border-radius:3px;border:1px solid;white-space:nowrap}
+.lv.full{color:#57B5B0}.lv.most{color:#8DBF6A}.lv.half{color:#E3B95E}.lv.below{color:#E07A6A}
+.dh .pr{margin:8px 0 6px}
+.dh .fr{font-family:Georgia,"Times New Roman",serif;color:#e4e4e4;font-size:13.5px;line-height:1.5}
+.dh .en{color:#8f8f8f;font-size:12px;line-height:1.5;margin-top:3px}
+.dh .pl,.dh .ol{color:#6b7683;font-size:11px;margin-top:2px}
+.dh .ol b{color:#9db4e3}
+.dh .cov{display:flex;align-items:center;gap:6px 10px;margin:8px 0 4px;flex-wrap:wrap}
+.dh .segs{display:inline-flex;gap:3px}
+.dh .segs i{display:inline-block;width:22px;height:8px;border-radius:2px;background:#57B5B0}
+.dh .segs i.g{background:transparent;border:1px solid #E07A6A;box-sizing:border-box}
+.dh .ct,.dh .wc{color:#a9b1bb;font-size:11.5px}
+.dh .wc{margin:2px 0 4px}
+.dh details.sub{margin-top:6px}
+.dh details.sub>summary{cursor:pointer;color:#a9b1bb;font-size:11.5px}
+.dh ul{margin:4px 0 0;padding-left:18px}
+.dh li{margin:5px 0}
+.dh .gaps li b{color:#e8cfc8;font-weight:600}
+.dh .gaps li span{color:#8f8f8f}
+.dh .lg,.dh .allin{color:#6b7683;font-size:11px;margin-top:5px}
+.dh .stubn{background:#E07A6A;color:#1a1a1a;font-weight:700;padding:3px 8px;border-radius:4px;margin-top:6px}
+.face .one .l2 u{text-decoration:underline;text-decoration-color:#E3955E;text-decoration-thickness:2px;text-underline-offset:3px}
+.face .elm{margin-top:12px;color:#7a8896;font-size:11.5px;line-height:1.5}
+.face .elm b{color:#a9b1bb;font-weight:600}
+.hdr .l1t{color:#555;cursor:pointer;user-select:none;white-space:nowrap}.hdr .l1t:hover{color:#aaa}.hdr .l1t.is-off{color:#E3955E}
+html.no-l1 .one .l1,html.no-l1 .one .l1+br,html.no-l1 .one .l1+br+br{display:none}
+.one.def{font-size:1.5em;line-height:1.4}.elm.where{color:#888;margin-top:16px;font-size:.9em}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <a class="home" href="../" title="All pages">home</a><span class="t">Survival words · pilot</span><span class="rd" id="round-label"></span>
+  <span class="scope" id="scope">
+    <a href="#" data-scope="sa" title="Only the words of Section A prompts">A</a>
+    <a href="#" data-scope="nw" title="Only the words of Section B prompts">B</a>
+    <a href="#" data-scope="all" title="Every card, prompt by prompt">all</a>
+  </span>
+  <span class="right">
+    <span class="s" id="status">&mdash;</span>
+    <span class="tm" id="timer"></span>
+    <span class="l1t" id="l1tog" title="Show or hide the From French English (the literal line) on the front of every card">from French: on</span>
+    <span class="udo off" id="undo" title="Undo last answer (u)">undo</span>
+    <span class="edt" id="edit" title="Edit this card's front and back (e, Esc when done)">edit</span>
+    <span class="del" id="delcard" title="Delete this card from this deck (d)">delete</span>
+    <span class="rst" id="reset" title="Reset progress and reshuffle this deck">reset</span>
+    <span class="rso" id="reset-ordered" title="Reset progress and restore the original card order">reset in order</span>
+  </span>
+</div>
+<details class="dh" id="dh"><summary>Survival words · pilot · 82 cards · 5 min at 4 s a card</summary><div class="pr"><div class="en">The topic words you need so you never have to avoid a prompt: 8 prompts, 11 words each on average, no card twice.</div></div></details>
+<div id="app"></div>
+<script>(function(){var K="study::decktemplate::hide-from-french",el=document.getElementById("l1tog"),de=document.documentElement;function off(){try{return localStorage.getItem(K)==="1";}catch(e){return false;}}function draw(){var o=off();de.classList.toggle("no-l1",o);el.textContent="from French: "+(o?"off":"on");el.classList.toggle("is-off",o);}el.addEventListener("click",function(){try{localStorage.setItem(K,off()?"0":"1");}catch(e){}draw();el.blur();});addEventListener("storage",function(e){if(e.key===K)draw();});draw();})();</script>
+<div id="delnote" class="delnote hidden"></div>
+<div id="blackout" class="hidden"></div>
+<script type="application/json" id="deck-meta">{"deck_id": "survival-pilot", "title": "Survival words · pilot", "subtitle": "82 cards", "counts": {"total": 82}}</script>
+<script type="application/json" id="deck-data">[{"id": "sv::gros mot", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 1 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">swear word<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 1 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un gros mot<\/span><\/div><div class=\"elm where\">Section A: Last August, a British zoo adopted five parrots. On the big day, 20 minutes after being …<\/div>"}, {"id": "sv::soigneur", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 2 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">zookeeper<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 2 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le soigneur<\/span><\/div><div class=\"elm where\">Section A: Last August, a British zoo adopted five parrots. On the big day, 20 minutes after being …<\/div>"}, {"id": "sv::perroquet", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 3 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">parrot<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 3 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un perroquet<\/span><\/div><div class=\"elm where\">Section A: Last August, a British zoo adopted five parrots. On the big day, 20 minutes after being …<\/div>"}, {"id": "sv::insulter", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 4 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to insult<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 4 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">insulter<\/span><\/div><div class=\"elm where\">Section A: Last August, a British zoo adopted five parrots. On the big day, 20 minutes after being …<\/div>"}, {"id": "sv::volière", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 5 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">aviary<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 5 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la volière<\/span><\/div><div class=\"elm where\">Section A: Last August, a British zoo adopted five parrots. On the big day, 20 minutes after being …<\/div>"}, {"id": "sv::quarantaine", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 6 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">quarantine<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 6 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la quarantaine<\/span><\/div><div class=\"elm where\">Section A: Last August, a British zoo adopted five parrots. On the big day, 20 minutes after being …<\/div>"}, {"id": "sv::attraction", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 7 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">attraction<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 7 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une attraction<\/span><\/div><div class=\"elm where\">Section A: Last August, a British zoo adopted five parrots. On the big day, 20 minutes after being …<\/div>"}, {"id": "sv::avaler", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 8 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to swallow<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 8 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">avaler<\/span><\/div><div class=\"elm where\">Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::estomac", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 9 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">stomach (the organ)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 9 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">l&#x27;estomac<\/span><\/div><div class=\"elm where\"><b>masculine<\/b><br>Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::opérer", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 10 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to operate on<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 10 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">opérer<\/span><\/div><div class=\"elm where\">Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::bloc opératoire", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 11 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">operating room<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 11 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le bloc opératoire<\/span><\/div><div class=\"elm where\">Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::radio", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 12 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">X-ray<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 12 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une radio<\/span><\/div><div class=\"elm where\">Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::douleur", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 13 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">pain<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 13 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une douleur<\/span><\/div><div class=\"elm where\">Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::urgences", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 14 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">emergency room<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 14 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">les urgences<\/span><\/div><div class=\"elm where\"><b>feminine<\/b><br>Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::opération", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 15 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">operation (surgical)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 15 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une opération<\/span><\/div><div class=\"elm where\">Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::se rétablir", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 16 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to recover (after illness)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 16 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">se rétablir<\/span><\/div><div class=\"elm where\">Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::complication", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 17 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">complication<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 17 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une complication<\/span><\/div><div class=\"elm where\">Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::chirurgie", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 18 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">surgery (the field)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 18 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la chirurgie<\/span><\/div><div class=\"elm where\">Section A: Ali S., a surgeon for many years, still can&#x27;t get over it! He was operating on his …<\/div>"}, {"id": "sv::évasion", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 19 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">prison escape<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 19 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une évasion<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::vigile", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 20 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">security guard (one word)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 20 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un vigile<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::en fuite", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 21 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">on the run<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 21 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">en fuite<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::avis de recherche", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 22 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">wanted notice<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 22 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un avis de recherche<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::déguster", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 23 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to savour (a drink)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 23 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">déguster<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::se rendre", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 24 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to give oneself up<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 24 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">se rendre<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::passer les menottes à", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 25 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to put handcuffs on (phrase, not one verb)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 25 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">passer les menottes à<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::arrestation", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 26 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">arrest<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 26 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une arrestation<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::purger une peine", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 27 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to serve a sentence<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 27 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">purger une peine<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::condamner à", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 28 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to sentence (to)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 28 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">condamner à<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::chasse à l'homme", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 29 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">manhunt<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 29 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une chasse à l&#x27;homme<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::témoin", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 30 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">witness<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 30 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un témoin<\/span><\/div><div class=\"elm where\">Section A: A prisoner on the run took a break to enjoy a beer in a shopping centre. But he was …<\/div>"}, {"id": "sv::faire demi-tour", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 31 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to turn back<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 31 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">faire demi-tour<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::équipage", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 32 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">crew (of a plane)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 32 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">l&#x27;équipage<\/span><\/div><div class=\"elm where\"><b>masculine<\/b><br>Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::commandant de bord", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 33 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">captain (of a plane)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 33 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le commandant de bord<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::perdre connaissance", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 34 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to lose consciousness<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 34 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">perdre connaissance<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::crise cardiaque", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 35 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">heart attack<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 35 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une crise cardiaque<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::poitrine", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 36 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">chest<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 36 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la poitrine<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::atterrissage d'urgence", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 37 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">emergency landing<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 37 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un atterrissage d&#x27;urgence<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::piste", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 38 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">runway<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 38 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la piste<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::dans un état stable", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 39 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">in stable condition<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 39 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">dans un état stable<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::être hors de danger", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 40 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to be out of danger<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 40 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">être hors de danger<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::premiers secours", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 41 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">first aid<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 41 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">les premiers secours<\/span><\/div><div class=\"elm where\"><b>masculine<\/b><br>Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::décoller", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 42 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to take off (plane)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 42 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">décoller<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::haut-parleur", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 43 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">loudspeaker<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 43 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un haut-parleur<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::correspondance", "t": 4, "a": true, "nw": false, "f": "<div class=\"thead\"><span class=\"cfreq\">card 44 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">connecting flight<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 44 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une correspondance<\/span><\/div><div class=\"elm where\">Section A: Last week, a Singapore Airlines flight had to turn back when a person felt unwell in …<\/div>"}, {"id": "sv::livre numérique", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 45 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">e-book<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 45 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le livre numérique<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<\/div>"}, {"id": "sv::écran", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 46 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">screen<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 46 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un écran<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<br>Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::batterie", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 47 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">battery (of a phone)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 47 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la batterie<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<br>Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::lecture", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 48 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">reading<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 48 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la lecture<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<br>Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::liseuse", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 49 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">e-reader<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 49 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une liseuse<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<\/div>"}, {"id": "sv::tablette", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 50 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">tablet (computer)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 50 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une tablette<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<\/div>"}, {"id": "sv::chargeur", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 51 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">charger<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 51 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un chargeur<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<\/div>"}, {"id": "sv::livre de poche", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 52 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">paperback<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 52 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un livre de poche<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<br>Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::librairie", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 53 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">bookshop<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 53 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une librairie<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<\/div>"}, {"id": "sv::bibliothèque", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 54 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">library<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 54 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une bibliothèque<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<\/div>"}, {"id": "sv::emprunter un livre", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 55 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to borrow a book<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 55 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">emprunter un livre<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<\/div>"}, {"id": "sv::manuel scolaire", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 56 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">school textbook<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 56 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un manuel scolaire<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<\/div>"}, {"id": "sv::vinyle", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 57 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">vinyl record<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 57 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le vinyle<\/span><\/div><div class=\"elm where\">Section B: In 20 years, there will be no more books.<\/div>"}, {"id": "sv::colonisation", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 58 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">colonization<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 58 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la colonisation<\/span><\/div><div class=\"elm where\">Section B: Works of art should be returned to their countries of origin.<\/div>"}, {"id": "sv::piller", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 59 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to loot<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 59 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">piller<\/span><\/div><div class=\"elm where\">Section B: Works of art should be returned to their countries of origin.<\/div>"}, {"id": "sv::patrimoine", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 60 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">heritage (of a nation)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 60 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le patrimoine<\/span><\/div><div class=\"elm where\">Section B: Works of art should be returned to their countries of origin.<\/div>"}, {"id": "sv::restitution", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 61 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">restitution<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 61 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la restitution<\/span><\/div><div class=\"elm where\">Section B: Works of art should be returned to their countries of origin.<\/div>"}, {"id": "sv::ancêtre", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 62 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">ancestor<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 62 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un ancêtre<\/span><\/div><div class=\"elm where\">Section B: Works of art should be returned to their countries of origin.<\/div>"}, {"id": "sv::exposer", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 63 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to exhibit<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 63 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">exposer<\/span><\/div><div class=\"elm where\">Section B: Works of art should be returned to their countries of origin.<\/div>"}, {"id": "sv::objet sacré", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 64 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">sacred object<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 64 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un objet sacré<\/span><\/div><div class=\"elm where\">Section B: Works of art should be returned to their countries of origin.<\/div>"}, {"id": "sv::tabac", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 65 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">tobacco<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 65 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le tabac<\/span><\/div><div class=\"elm where\">Section B: Tobacco kills; it must be banned for good.<\/div>"}, {"id": "sv::fumeur", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 66 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">smoker<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 66 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un fumeur<\/span><\/div><div class=\"elm where\">Section B: Tobacco kills; it must be banned for good.<\/div>"}, {"id": "sv::cancer du poumon", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 67 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">lung cancer<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 67 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le cancer du poumon<\/span><\/div><div class=\"elm where\">Section B: Tobacco kills; it must be banned for good.<\/div>"}, {"id": "sv::tabagisme passif", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 68 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">second-hand smoking<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 68 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le tabagisme passif<\/span><\/div><div class=\"elm where\">Section B: Tobacco kills; it must be banned for good.<\/div>"}, {"id": "sv::fumée", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 69 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">smoke<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 69 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">la fumée<\/span><\/div><div class=\"elm where\">Section B: Tobacco kills; it must be banned for good.<\/div>"}, {"id": "sv::impôt", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 70 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">tax (paid by citizens)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 70 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un impôt<\/span><\/div><div class=\"elm where\">Section B: Tobacco kills; it must be banned for good.<\/div>"}, {"id": "sv::mégot", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 71 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">cigarette butt<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 71 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le mégot<\/span><\/div><div class=\"elm where\">Section B: Tobacco kills; it must be banned for good.<\/div>"}, {"id": "sv::soigner", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 72 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to treat (the sick)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 72 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">soigner<\/span><\/div><div class=\"elm where\">Section B: Tobacco kills; it must be banned for good.<\/div>"}, {"id": "sv::définitivement", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 73 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">for good (permanently)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 73 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">définitivement<\/span><\/div><div class=\"elm where\">Section B: Tobacco kills; it must be banned for good.<\/div>"}, {"id": "sv::roman", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 74 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">novel<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 74 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un roman<\/span><\/div><div class=\"elm where\">Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::personnage", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 75 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">character (in a story)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 75 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un personnage<\/span><\/div><div class=\"elm where\">Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::adapter au cinéma", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 76 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">to make into a film<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 76 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">adapter au cinéma<\/span><\/div><div class=\"elm where\">Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::intrigue", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 77 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">plot (of a story)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 77 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">une intrigue<\/span><\/div><div class=\"elm where\">Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::streaming", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 78 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">streaming<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 78 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">le streaming<\/span><\/div><div class=\"elm where\">Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::abonnement", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 79 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">subscription<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 79 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un abonnement<\/span><\/div><div class=\"elm where\">Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::orthographe", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 80 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">spelling<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 80 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">l&#x27;orthographe<\/span><\/div><div class=\"elm where\"><b>feminine<\/b><br>Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::spectateur", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 81 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">viewer (of a film)<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 81 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un spectateur<\/span><\/div><div class=\"elm where\">Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}, {"id": "sv::réalisateur", "t": 4, "a": false, "nw": true, "f": "<div class=\"thead\"><span class=\"cfreq\">card 82 of 82<\/span><span class=\"side\">English<\/span><\/div><div class=\"one def\"><span class=\"en l2\">film director<\/span><\/div>", "b": "<div class=\"thead\"><span class=\"cfreq\">card 82 of 82<\/span><span class=\"side\">Français<\/span><\/div><div class=\"one fr def\"><span class=\"frx\">un réalisateur<\/span><\/div><div class=\"elm where\">Section B: Given the quantity of films and TV series, there is no longer any point in reading books.<\/div>"}]</script>
+<script>
+(function () {
+  "use strict";
+  // Progress is GLOBAL across every study deck: the same card appears in its
+  // prompt deck, its day deck, its section deck and the master deck, and
+  // answering it in any of them must count in all of them.  Card ids are
+  // unique across the whole corpus, so one shared { cardId: entry } map under
+  // STORAGE_KEY is the whole mechanism.  What is per-deck is the VIEW: which
+  // scope you're in, the shuffle, and the round counter, namespaced by
+  // VIEW_NS so decks don't stomp each other over the shared file:// origin.
+  var STORAGE_KEY = "study::tef::survival-pilot::progress";
+  var VIEW_NS = "study::tef::survival-pilot::view";
+  var DELETED_KEY = "study::tcf::promptdecks::deleted";
+
+  // ---- Scope ---------------------------------------------------------------
+  // Cards come in two kinds and they are not equally urgent: `wrong` (red) are
+  // the actual errors that pull the language criteria down; `idiomatic`
+  // (amber) are the Parisian rewrites. Drilling both together buries the
+  // errors, so the deck opens on FIX -- every card carrying a red span -- and
+  // the amber-only cards are a separate rotation.
+  //
+  // A card's kind is the max of its spans (wrong > idiomatic), so "carries
+  // any red span" is exactly `k === "wrong"`. A mixed card therefore lands in
+  // FIX, which is right: you cannot drill its red span without saying the
+  // whole sentence.
+  //
+  // Progress lives under STORAGE_KEY and is keyed on the CARD ID, so it is
+  // deliberately SHARED across scopes -- a card you finish under "fix" is
+  // still finished when you switch to "all". Only the shuffle and the round
+  // counter are per-scope.
+  var SCOPE_KEY = VIEW_NS + "::scope";
+  var SCOPES = { nw: 1, sa: 1, all: 1 };
+
+  function loadScope() {
+    try {
+      var v = localStorage.getItem(SCOPE_KEY);
+      if (v && SCOPES[v]) return v;
+    } catch (e) {}
+    return "all";
+  }
+
+  var scope = loadScope();
+  var ROUND_KEY = VIEW_NS + "::round::" + scope;
+  var ORDER_KEY = VIEW_NS + "::order::" + scope;
+  var REPEAT_MS = 10 * 60 * 1000;
+  var SOON_MS = 3 * 60 * 1000;
+  var TIMER_MS = 60 * 1000;
+  // ns decks: a card carries `t` (seconds) = 30 s per item on it.
+  function cardMs(i) { var t = cards[i] && cards[i].t; return (typeof t === 'number' && t > 0) ? t * 1000 : TIMER_MS; }
+
+  // ---- Deleted cards -------------------------------------------------------
+  // The one addition over the drill_or engine: "d" (or Delete/Backspace, or
+  // the header control) permanently removes the current card from EVERY study
+  // deck.  The deleted set is a global list of card ids under DELETED_KEY --
+  // the card stays in every deck's authored data, so restoring is just
+  // removing the id from the set.  Deleted cards are invisible to the
+  // rotation: pickCard, the status counts, round revival and the scope
+  // counters all skip them.
+  function loadDeleted() {
+    try {
+      var v = JSON.parse(localStorage.getItem(DELETED_KEY));
+      if (Array.isArray(v)) return v.filter(function (x) { return typeof x === "string"; });
+    } catch (e) {}
+    return [];
+  }
+  function saveDeleted() {
+    try { localStorage.setItem(DELETED_KEY, JSON.stringify(deletedList())); } catch (e) {}
+  }
+  var deleted = {};
+  loadDeleted().forEach(function (id) { deleted[id] = 1; });
+  function deletedList() {
+    var out = [];
+    for (var id in deleted) {
+      if (Object.prototype.hasOwnProperty.call(deleted, id)) out.push(id);
+    }
+    return out;
+  }
+  function isDeleted(i) { return !!deleted[cards[i].id]; }
+
+  // ORIGINAL_CARDS holds the deck in its authored order and is never mutated.
+  // `cards` is a working copy whose order can be reshuffled on reset; `order`
+  // is the persisted permutation (indices into ORIGINAL_CARDS) mapping the
+  // authored order onto the current one.  The whole engine relies on the
+  // invariant that state[i] corresponds to cards[i] positionally, so a
+  // reshuffle just rebuilds `cards` from `order` and starts from fresh state.
+  // Deleted cards are kept IN the arrays (so the persisted permutation stays
+  // valid) and skipped everywhere by isDeleted().
+  var ALL_CARDS = JSON.parse(document.getElementById("deck-data").textContent);
+
+  // ns decks: user edits override the built front/back, keyed on card id.
+  var EDITS_KEY = "study::tcf::promptdecks::edits";
+  function loadEdits() { try { var v = JSON.parse(localStorage.getItem(EDITS_KEY)); if (v && typeof v === "object") return v; } catch (e) {} return {}; }
+  (function () { var ed = loadEdits(); ALL_CARDS.forEach(function (c) {
+    c.f0 = c.f; c.b0 = c.b; var o = ed[c.id];
+    if (o) { if (typeof o.f === "string") c.f = o.f; if (typeof o.b === "string") c.b = o.b; }
+  }); })();
+
+  function inScope(c, s) {
+    if (s === "all") return true;
+    if (s === "sa") return c.a === true;
+    return c.nw === true;              // "nw": Section B words
+  }
+
+  // A deck built before the scope filter existed has no `k` on its cards.
+  // Rather than silently drop every card, fall back to showing all of them
+  // and hide the control -- an empty deck reads as data loss, and the fix is
+  // just to re-run build_deck.py.
+  var HAS_KIND = ALL_CARDS.length > 0 && typeof ALL_CARDS[0].nw === "boolean";
+  if (!HAS_KIND) scope = "all";
+
+  var ORIGINAL_CARDS = ALL_CARDS.filter(function (c) { return inScope(c, scope); });
+  var order = loadOrder();
+  var cards = applyOrder(ORIGINAL_CARDS, order);
+  var state = loadState();
+  var round = loadRound();
+  var current = -1;
+  var flipped = false;
+
+  // One-level undo: snapshot of (state, current) taken inside answer() before
+  // the state is mutated.  Cleared after a successful undo or a reset.
+  var lastSnapshot = null;
+
+  // Per-card 60s timer.  Used on both the front (expire => auto-flip) and
+  // the back (expire => treat as "Again", never silently mark Done).  Only
+  // runs while the page is visible, focused, and not blacked out.
+  var timerFireAt = 0;     // wall-clock target (epoch ms); 0 when not armed
+  var timerRemain = 0;     // ms left while paused/queued; 0 when not pending
+  var timerTickId = null;  // setInterval for the countdown UI
+  var timerFireId = null;  // setTimeout that actually expires the card
+  var timerAction = null;  // callback to run on expiry (set by the caller)
+
+  var blackedOut = false;
+
+  // ---- Progress persistence -----------------------------------------------
+  // Progress is stored as a { cardId: entry } MAP, not as a positional array.
+  // The store is shared by every study deck (per-prompt, per-day, section,
+  // master), which is exactly why it is keyed on the content-derived card id:
+  // any deck can read and merge-write its own cards' entries without touching
+  // the rest.  Re-running Phase 4 on a response mints new cards under the
+  // same ids only when the French is unchanged; changed cards arrive "new".
+
+  function entryFor(saved) {
+    var p = { p: "new", d: 0, c: 0, la: null, forced: false };
+    if (!saved || typeof saved !== "object") return p;
+    if (saved.p === "new" || saved.p === "review" || saved.p === "done") p.p = saved.p;
+    if (typeof saved.d === "number" && isFinite(saved.d)) p.d = saved.d;
+    if (typeof saved.c === "number" && isFinite(saved.c) && saved.c >= 0) p.c = saved.c;
+    if (saved.la === "soon" || saved.la === "again") p.la = saved.la;
+    if (typeof saved.forced === "boolean") p.forced = saved.forced;
+    return p;
+  }
+
+  function loadState() {
+    var saved = null;
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          saved = parsed;
+        }
+      }
+    } catch (e) {}
+    return cards.map(function (c) {
+      return entryFor(saved ? saved[c.id] : null);
+    });
+  }
+
+  function freshState() {
+    // p      = "new" | "review" | "done"
+    // d      = epoch ms when due
+    // c      = times this card has been answered (drives the "new" indicator)
+    // la     = last action kind ("soon" or "again") -- drives the tier-aware
+    //          mapping for the "No trouble" button.  null = no prior action.
+    // forced = true only when retired via the "4" key.  Cards with
+    //          forced=true do NOT come back in subsequent rounds.
+    return cards.map(function () {
+      return { p: "new", d: 0, c: 0, la: null, forced: false };
+    });
+  }
+
+  // MERGE, don't replace.  `cards` is the in-scope subset of ONE deck, and
+  // STORAGE_KEY is shared by every deck -- writing a fresh object here would
+  // delete every other deck's progress (and every out-of-scope card's) on the
+  // first answer.  Reading the stored object back and updating only the ids
+  // in scope is what makes the shared store true.
+  function saveState() {
+    try {
+      var out = {};
+      try {
+        var prev = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (prev && typeof prev === "object" && !Array.isArray(prev)) out = prev;
+      } catch (e2) {}
+      for (var i = 0; i < cards.length; i++) out[cards[i].id] = state[i];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
+    } catch (e) {}
+  }
+
+  function loadRound() {
+    try {
+      var r = localStorage.getItem(ROUND_KEY);
+      if (r) {
+        var n = parseInt(r, 10);
+        if (n >= 1 && n <= 9999) return n;
+      }
+    } catch (e) {}
+    return 1;
+  }
+
+  function saveRound() {
+    try { localStorage.setItem(ROUND_KEY, String(round)); } catch (e) {}
+  }
+
+  // ---- Card ordering -------------------------------------------------------
+  // The deck's display order is a permutation of ORIGINAL_CARDS.  It is
+  // persisted separately from progress so a reshuffle survives reloads, and
+  // is validated as a strict permutation on load (a corrupted or wrong-length
+  // value falls back to the authored order rather than dropping/duplicating
+  // cards).  A stored permutation that is one card-set behind -- the
+  // append-on-the-same-day case -- is EXTENDED rather than discarded, so the
+  // cards added later in the day queue up after the ones already in rotation.
+
+  function loadOrder() {
+    try {
+      var raw = localStorage.getItem(ORDER_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (isPermutationOf(arr, ORIGINAL_CARDS.length)) return arr;
+        var ext = extendPermutation(arr, ORIGINAL_CARDS.length);
+        if (ext) return ext;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function saveOrder() {
+    try {
+      if (order) localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+      else localStorage.removeItem(ORDER_KEY);
+    } catch (e) {}
+  }
+
+  function isPermutationOf(arr, n) {
+    if (!Array.isArray(arr) || arr.length !== n) return false;
+    var seen = new Array(n);
+    for (var i = 0; i < n; i++) {
+      var v = arr[i];
+      if (typeof v !== "number" || v % 1 !== 0 || v < 0 || v >= n || seen[v]) return false;
+      seen[v] = true;
+    }
+    return true;
+  }
+
+  // A shuffle saved when the deck held k cards is still a valid ordering of
+  // the first k, so grow it by appending k..n-1 in authored order.  Returns
+  // null when the stored value is not a clean prefix permutation.
+  function extendPermutation(arr, n) {
+    if (!Array.isArray(arr) || arr.length >= n) return null;
+    if (!isPermutationOf(arr, arr.length)) return null;
+    var out = arr.slice();
+    for (var i = arr.length; i < n; i++) out.push(i);
+    return out;
+  }
+
+  function applyOrder(orig, ord) {
+    if (!ord) return orig.slice();
+    return ord.map(function (i) { return orig[i]; });
+  }
+
+  function shuffledOrder(n) {
+    var a = [];
+    for (var i = 0; i < n; i++) a.push(i);
+    // Fisher-Yates: each of the n! orderings is equally likely.
+    for (var j = n - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var tmp = a[j]; a[j] = a[k]; a[k] = tmp;
+    }
+    return a;
+  }
+
+  function updateRoundLabel() {
+    var el = document.getElementById("round-label");
+    if (!el) return;
+    el.textContent = round > 1 ? " · R" + round : "";
+  }
+
+  function pickCard() {
+    var now = Date.now();
+    // Due reviews preempt new cards: if anything is due, show the
+    // earliest-due card first.  Only fall back to new cards when the
+    // review pool has nothing due right now.
+    var bestIdx = -1;
+    var bestDue = Infinity;
+    for (var j = 0; j < state.length; j++) {
+      if (isDeleted(j)) continue;
+      if (state[j].p === "review" && state[j].d <= now && state[j].d < bestDue) {
+        bestIdx = j;
+        bestDue = state[j].d;
+      }
+    }
+    if (bestIdx >= 0) return bestIdx;
+    for (var i = 0; i < state.length; i++) {
+      if (isDeleted(i)) continue;
+      if (state[i].p === "new") return i;
+    }
+    return -1;
+  }
+
+  function nextDueAt() {
+    var now = Date.now();
+    var soonest = Infinity;
+    for (var i = 0; i < state.length; i++) {
+      if (isDeleted(i)) continue;
+      if (state[i].p === "review" && state[i].d > now && state[i].d < soonest) {
+        soonest = state[i].d;
+      }
+    }
+    return soonest;
+  }
+
+  function counts() {
+    var n = 0, due = 0, later = 0, done = 0;
+    var now = Date.now();
+    for (var i = 0; i < state.length; i++) {
+      if (isDeleted(i)) continue;
+      var s = state[i];
+      if (s.p === "new") n++;
+      else if (s.p === "done") done++;
+      else if (s.p === "review") {
+        if (s.d <= now) due++;
+        else later++;
+      }
+    }
+    return { n: n, due: due, later: later, done: done };
+  }
+
+  function refreshDelNote() {
+    var el = document.getElementById("delnote");
+    if (!el) return;
+    var hit = 0;
+    for (var i = 0; i < ALL_CARDS.length; i++) {
+      if (deleted[ALL_CARDS[i].id]) hit++;
+    }
+    if (!hit) { el.classList.add("hidden"); el.textContent = ""; return; }
+    el.classList.remove("hidden");
+    el.innerHTML = hit + " card" + (hit === 1 ? "" : "s") +
+      " deleted from this deck · " +
+      '<a id="restore-del">restore them</a>';
+    var a = document.getElementById("restore-del");
+    if (a) a.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (!window.confirm("Restore this deck's " + hit + " deleted card" +
+                          (hit === 1 ? "" : "s") + "?")) return;
+      for (var j = 0; j < ALL_CARDS.length; j++) {
+        delete deleted[ALL_CARDS[j].id];
+      }
+      saveDeleted();
+      render();
+    });
+  }
+
+  function render(forceIdx) {
+    var app = document.getElementById("app");
+    var statusEl = document.getElementById("status");
+    var c = counts();
+    statusEl.textContent = c.n + " new · " + c.due + " due · " + c.later + " later · " + c.done + " done";
+
+    current = (typeof forceIdx === "number" && forceIdx >= 0) ? forceIdx : pickCard();
+    updateUndoUI();
+    updateRoundLabel();
+    refreshDelNote();
+    if (current < 0) {
+      clearTimer();
+      while (app.firstChild) app.removeChild(app.firstChild);
+      var empty = document.createElement("div");
+      empty.className = "empty";
+
+      var allDone = true;
+      var revivable = 0;
+      for (var i = 0; i < state.length; i++) {
+        if (isDeleted(i)) continue;
+        if (state[i].p !== "done") { allDone = false; break; }
+      }
+      if (allDone) {
+        for (var j = 0; j < state.length; j++) {
+          if (isDeleted(j)) continue;
+          if (!state[j].forced) revivable++;
+        }
+      }
+
+      if (allDone && revivable > 0) {
+        // Round-up prompt: single click to revive non-forced cards into
+        // the next round.  Doing nothing leaves the deck in its current
+        // "all done" state; only "reset" clears the round counter.
+        var nrBtn = makeBtn(
+          "Round " + (round + 1) + "? (" + revivable + " cards)",
+          nextRound
+        );
+        empty.appendChild(nrBtn);
+      } else if (allDone) {
+        empty.textContent = "All clear.";
+      } else {
+        var nd = nextDueAt();
+        if (nd === Infinity) {
+          empty.textContent = "All clear.";
+        } else {
+          var mins = Math.max(1, Math.ceil((nd - Date.now()) / 60000));
+          empty.textContent = "Nothing due. Next in " + mins + " min.";
+        }
+      }
+
+      document.documentElement.classList.remove("seen");
+      app.appendChild(empty);
+      return;
+    }
+
+    flipped = false;
+    var isNew = state[current].p === "new";
+
+    while (app.firstChild) app.removeChild(app.firstChild);
+    var wrap = document.createElement("div");
+    wrap.className = "card";
+
+    var seenN = state[current].c || 0;
+    document.documentElement.classList.toggle("seen", seenN > 0);
+    if (seenN > 0) { var sb = document.createElement("div"); sb.className = "seen-pill";
+      sb.textContent = "review · seen " + seenN + (seenN === 1 ? " time" : " times"); wrap.appendChild(sb); }
+    var apEl = makeAppearanceEl(state[current]);
+    if (apEl) wrap.appendChild(apEl);
+
+    var face = document.createElement("div");
+    face.className = "face";
+    var fs = document.createElement("div");
+    fs.className = "fs";
+    fs.innerHTML = cards[current].f;
+    face.appendChild(fs);
+    wrap.appendChild(face);
+
+    var row = document.createElement("div");
+    row.className = "btnrow";
+
+    var flipBtn = makeBtn("Show", function () { doFlip(face, row, isNew); }, "flip");
+    row.appendChild(flipBtn);
+
+    wrap.appendChild(row);
+    app.appendChild(wrap);
+    flipBtn.focus();
+    autoplayAudioIn(face);
+
+    startTimer(cardMs(current), onFrontExpire);
+    // deck template 2026-11-25: the first time a card comes up, both sides at once
+    if ((state[current].c || 0) === 0) doFlip(face, row, isNew);
+  }
+
+  function shouldRunTimer() {
+    return document.visibilityState === "visible"
+        && (typeof document.hasFocus !== "function" || document.hasFocus())
+        && !blackedOut;
+  }
+
+  function startTimer(ms, action) {
+    clearTimer();
+    timerAction = action;
+    if (!shouldRunTimer()) {
+      // Page is hidden/blurred/blacked out -- stash the duration and let
+      // updateActive() fire it once the page becomes active again.
+      timerRemain = ms;
+      timerFireAt = 0;
+      renderTimer();
+      return;
+    }
+    timerFireAt = Date.now() + ms;
+    timerRemain = 0;
+    timerFireId = setTimeout(fireTimer, ms);
+    timerTickId = setInterval(renderTimer, 250);
+    renderTimer();
+  }
+
+  function clearTimer() {
+    if (timerFireId) { clearTimeout(timerFireId); timerFireId = null; }
+    if (timerTickId) { clearInterval(timerTickId); timerTickId = null; }
+    timerFireAt = 0;
+    timerRemain = 0;
+    timerAction = null;
+    renderTimer();
+  }
+
+  function pauseTimer() {
+    if (!timerFireId) return;
+    timerRemain = Math.max(0, timerFireAt - Date.now());
+    clearTimeout(timerFireId); timerFireId = null;
+    if (timerTickId) { clearInterval(timerTickId); timerTickId = null; }
+    timerFireAt = 0;
+    renderTimer();
+  }
+
+  function resumeTimer() {
+    if (timerRemain <= 0 || !timerAction) return;
+    if (!shouldRunTimer()) return;
+    timerFireAt = Date.now() + timerRemain;
+    timerFireId = setTimeout(fireTimer, timerRemain);
+    timerTickId = setInterval(renderTimer, 250);
+    timerRemain = 0;
+    renderTimer();
+  }
+
+  function fireTimer() {
+    timerFireId = null;
+    if (timerTickId) { clearInterval(timerTickId); timerTickId = null; }
+    var action = timerAction;
+    timerAction = null;
+    timerFireAt = 0;
+    timerRemain = 0;
+    renderTimer();
+    if (action) action();
+  }
+
+  function updateActive() {
+    if (shouldRunTimer()) resumeTimer();
+    else pauseTimer();
+  }
+
+  function renderTimer() {
+    var el = document.getElementById("timer");
+    if (!el) return;
+    var ms;
+    if (timerFireAt > 0) ms = timerFireAt - Date.now();
+    else if (timerRemain > 0) ms = timerRemain;
+    else { el.textContent = ""; el.classList.remove("warn"); return; }
+    var secs = Math.max(0, Math.ceil(ms / 1000));
+    el.textContent = secs + "s";
+    if (secs <= 5) el.classList.add("warn");
+    else el.classList.remove("warn");
+  }
+
+  function onFrontExpire() {
+    if (flipped) return;
+    if (current < 0) return;
+    var flip = document.querySelector(".btn.flip");
+    if (flip) flip.click();
+  }
+
+  function makeAppearanceEl(s) {
+    // Only two distinct signals worth showing:
+    //   "new"   -- this is the very first time you're seeing this card
+    //   "ready" -- next "No trouble" will retire this card (10m-tier)
+    // Everything else (in-progress drill cards) gets no label, on purpose:
+    // the buttons themselves tell you what to pick, so the math stays out
+    // of sight.
+    var seen = s.c || 0;
+    if (seen > 0 && s.la !== "again") return null;
+    var el = document.createElement("div");
+    el.className = "ap-card";
+    if (seen === 0) {
+      el.textContent = "new";
+    } else {
+      el.textContent = "ready";
+      el.classList.add("r3");
+    }
+    return el;
+  }
+
+  function onBackExpire() {
+    if (!flipped) return;
+    if (current < 0) return;
+    // Always defer 3 min on auto-fire.  If the user couldn't decide in 60s,
+    // by their flow that's a "Trouble" answer (or just the always-3m first
+    // appearance) -- never silently mark Done or jump to 10m.
+    answer("soon");
+  }
+
+  function autoplayAudioIn(container) {
+    if (!container) return;
+    var a = container.querySelector("audio");
+    if (!a) return;
+    try {
+      var p = a.play();
+      if (p && typeof p.catch === "function") {
+        // Browser-blocked autoplay (no user interaction yet) -- silently
+        // ignore.  The user can hit the controls to play manually.
+        p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function makeBtn(label, onClick, extraCls) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn" + (extraCls ? " " + extraCls : "");
+    b.textContent = label;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function doFlip(face, row, isNew) {
+    if (flipped) return;
+    flipped = true;
+    clearTimer();
+
+    var hr = document.createElement("hr");
+    face.appendChild(hr);
+    var back = document.createElement("div");
+    back.className = "bs";
+    back.innerHTML = cards[current].b;
+    face.appendChild(back);
+    autoplayAudioIn(back);
+
+    while (row.firstChild) row.removeChild(row.firstChild);
+    // The interval choice is hidden from the user.  All they ever pick is
+    // either "Trouble" or "No trouble" (or just "Next" on the very first
+    // appearance, which always defers 3 minutes per the user's flow).
+    if ((state[current].c || 0) === 0) {
+      var nextBtn = makeBtn("Next", function () { answer("soon"); });
+      row.appendChild(nextBtn);
+      nextBtn.focus();
+    } else {
+      var trouble = makeBtn("Trouble", function () { answer("soon"); });
+      var noTrouble = makeBtn("No trouble", function () {
+        // Tier-aware: a card whose last action was "again" (10m-tier) is
+        // ready to be retired; anything else stays in the 3m-tier and
+        // graduates to 10m.
+        answer(state[current].la === "again" ? "done" : "again");
+      });
+      row.appendChild(trouble);
+      row.appendChild(noTrouble);
+      trouble.focus();
+    }
+
+    startTimer(cardMs(current), onBackExpire);
+  }
+
+  function answer(kind) {
+    clearTimer();
+    // Snapshot pre-mutation state for one-level undo.
+    lastSnapshot = {
+      state: JSON.parse(JSON.stringify(state)),
+      current: current,
+    };
+    var s = state[current];
+    s.c = (s.c || 0) + 1;
+    if (kind === "soon") {
+      s.p = "review";
+      s.d = Date.now() + SOON_MS;
+      s.la = "soon";
+    } else if (kind === "again") {
+      s.p = "review";
+      s.d = Date.now() + REPEAT_MS;
+      s.la = "again";
+    } else if (kind === "done") {
+      s.p = "done";
+      s.d = 0;
+      s.la = null;
+      s.forced = false;
+    } else if (kind === "force-done") {
+      s.p = "done";
+      s.d = 0;
+      s.la = null;
+      s.forced = true;
+    }
+    saveState();
+    render();
+  }
+
+  // Delete the current card from every study deck: add its id to the global
+  // deleted set.  State and card data stay where they are (the permutation
+  // must keep its length); the id simply becomes invisible to every deck's
+  // rotation.  Confirmed first -- this is the only destructive key -- and
+  // recoverable via the "restore them" note at the foot of any deck that
+  // holds the card.
+  function deleteCurrent() {
+    if (current < 0) return;
+    var c = cards[current];
+    if (!window.confirm("Delete this card from this deck?\n\n" +
+                        "You can bring it back with the “restore” note at the bottom of the page.")) return;
+    clearTimer();
+    deleted[c.id] = 1;
+    saveDeleted();
+    lastSnapshot = null;   // undo is for answers; a delete is its own act
+    flipped = false;
+    render();
+  }
+
+  function nextRound() {
+    round += 1;
+    saveRound();
+    for (var i = 0; i < state.length; i++) {
+      if (isDeleted(i)) continue;
+      if (!state[i].forced) {
+        state[i] = { p: "new", d: 0, c: 0, la: null, forced: false };
+      }
+    }
+    saveState();
+    // Snapshot is per-answer and doesn't survive a round boundary.
+    lastSnapshot = null;
+    render();
+  }
+
+  function updateUndoUI() {
+    var el = document.getElementById("undo");
+    if (!el) return;
+    if (lastSnapshot) el.classList.remove("off");
+    else el.classList.add("off");
+  }
+
+  function undo() {
+    if (!lastSnapshot) return;
+    clearTimer();
+    state = lastSnapshot.state;
+    saveState();
+    var idx = lastSnapshot.current;
+    lastSnapshot = null;
+    // Re-render the just-undone card.  render(idx) puts us on its front,
+    // then we synthesize a click on Show so the user lands back on the
+    // back of the card with the answer buttons live again.
+    render(idx);
+    var flip = document.querySelector(".btn.flip");
+    if (flip) flip.click();
+  }
+
+  function toggleBlackout() {
+    blackedOut = !blackedOut;
+    var el = document.getElementById("blackout");
+    if (blackedOut) {
+      el.classList.remove("hidden");
+      // Drop focus so Space/Enter on a focused button doesn't leak.
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
+    } else {
+      el.classList.add("hidden");
+    }
+    updateActive();
+  }
+
+  // Pause/resume the timer when the page becomes hidden, the window loses
+  // focus, or the user blacks out the screen.  setTimeout still fires (in
+  // throttled form) on background tabs, so without this the timer would
+  // silently elapse while the user wasn't looking.
+  document.addEventListener("visibilitychange", updateActive);
+  window.addEventListener("blur", updateActive);
+  window.addEventListener("focus", updateActive);
+  window.addEventListener("pagehide", pauseTimer);
+
+  document.addEventListener("keydown", function (e) {
+    // ns decks: while editing, keys type text; Esc (or e on the header link) ends the edit.
+    if (isEditing()) { if (e.key === "Escape") { e.preventDefault(); stopEdit(); } return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "e" || e.key === "E") { if (!blackedOut) { e.preventDefault(); startEdit(); } return; }
+    // "3" toggles blackout everywhere.  It's the only key that does, and the
+    // only one that survives while the overlay is up.
+    if (e.key === "3") {
+      e.preventDefault();
+      toggleBlackout();
+      return;
+    }
+    // When blacked out, swallow every other key so nothing happens behind the
+    // curtain -- the user has to press "3" again to come back first.
+    if (blackedOut) {
+      e.preventDefault();
+      return;
+    }
+    // "4" is the force-Done escape hatch.  Works on the front and the back,
+    // bypasses the Trouble/No-trouble logic, retires the current card
+    // immediately with no confirmation.  Force-Done cards do NOT come back
+    // in subsequent rounds (this is the distinguishing property: "done"
+    // via No trouble is revivable, "done" via 4 is permanent until reset).
+    if (e.key === "4") {
+      e.preventDefault();
+      if (current >= 0) answer("force-done");
+      return;
+    }
+    // "u" undoes the last answer (if any).  No-op when there's nothing
+    // to undo.
+    if (e.key === "u" || e.key === "U") {
+      e.preventDefault();
+      undo();
+      return;
+    }
+    // "d" (or Delete/Backspace) deletes the current card from every study
+    // deck -- the one addition over the drill_or engine.  Confirmed first.
+    if (e.key === "d" || e.key === "D" || e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      deleteCurrent();
+      return;
+    }
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+    var btns = document.querySelectorAll(".btn");
+    if (e.key === " " || e.key === "Enter") {
+      if (!flipped) {
+        var f = document.querySelector(".btn.flip");
+        if (f) { e.preventDefault(); f.click(); }
+      } else if (btns.length >= 1) {
+        // Safe default: the first button -- "Next" on the very first
+        // appearance, "Trouble" everywhere else.  Both defer 3 minutes,
+        // which matches the user's "default = 3m" rule.
+        e.preventDefault();
+        btns[0].click();
+      }
+    } else if (e.key === "1" && flipped && btns.length >= 1) {
+      e.preventDefault();
+      btns[0].click();
+    } else if (e.key === "2" && flipped && btns.length >= 2) {
+      e.preventDefault();
+      btns[1].click();
+    }
+  });
+
+  setInterval(function () {
+    if (current < 0) render();
+  }, 30000);
+
+  // Both resets clear progress and the round counter; they differ only in the
+  // order the deck comes back in.  "reset" reshuffles (the sc11 behaviour);
+  // "reset in order" restores the authored order -- which for a study_or deck
+  // is the order you actually spoke (per-prompt decks) or the
+  // similarity-clustered order (combined decks).
+  // Reset is a DECK-level control: it clears progress for THIS deck's cards
+  // only, inside the shared store -- other decks' cards keep their progress.
+  function resetDeck(newOrder) {
+    clearTimer();
+    order = newOrder;
+    cards = applyOrder(ORIGINAL_CARDS, order);
+    saveOrder();
+    state = freshState();
+    // Remove only this deck's entries from the shared store, then write the
+    // fresh ones back.  removeItem() would nuke every other deck too.
+    try {
+      var prev = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (prev && typeof prev === "object" && !Array.isArray(prev)) {
+        for (var i = 0; i < ORIGINAL_CARDS.length; i++) delete prev[ORIGINAL_CARDS[i].id];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(prev));
+      }
+    } catch (e) {}
+    saveState();
+    round = 1;
+    saveRound();
+    lastSnapshot = null;
+    render();
+  }
+
+  document.getElementById("reset").addEventListener("click", function () {
+    if (window.confirm("Reset progress for the cards in this view (new, or the whole deck under all) and reshuffle them?")) {
+      resetDeck(shuffledOrder(ORIGINAL_CARDS.length));
+    }
+  });
+
+  document.getElementById("reset-ordered").addEventListener("click", function () {
+    if (window.confirm("Reset progress for the cards in this view (new, or the whole deck under all) and put them back prompt by prompt?")) {
+      // null == authored order.  saveOrder() removes the persisted
+      // permutation, so a later reload comes back in order too.
+      resetDeck(null);
+    }
+  });
+
+
+  // ---- ns decks: in-place editing -------------------------------------------
+  function editables() { return document.querySelectorAll(".face .fs, .face .bs"); }
+  function isEditing() { return !!document.querySelector('.face [contenteditable="true"]'); }
+  function saveEdit() {
+    if (current < 0) return;
+    var c = cards[current], fs = document.querySelector(".face .fs"), bs = document.querySelector(".face .bs");
+    if (fs) c.f = fs.innerHTML;
+    if (bs) c.b = bs.innerHTML;
+    try {
+      var ed = loadEdits();
+      if (c.f === c.f0 && c.b === c.b0) delete ed[c.id]; else ed[c.id] = { f: c.f, b: c.b };
+      localStorage.setItem(EDITS_KEY, JSON.stringify(ed));
+    } catch (e) {}
+  }
+  function startEdit() {
+    if (current < 0 || isEditing()) return;
+    var wasFlipped = flipped;
+    if (!flipped) { var f = document.querySelector(".btn.flip"); if (f) f.click(); }
+    clearTimer();
+    editables().forEach(function (el) {
+      el.contentEditable = "true";
+      el.addEventListener("input", saveEdit);
+      el.addEventListener("paste", function (e) {
+        e.preventDefault();
+        document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
+      });
+    });
+    var tgt = document.querySelector(wasFlipped ? ".face .bs" : ".face .fs");
+    if (tgt) tgt.focus();
+  }
+  function stopEdit() {
+    if (!isEditing()) return;
+    saveEdit();
+    editables().forEach(function (el) { el.contentEditable = "false"; });
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var b = document.querySelector(".btn"); if (b) b.focus();
+    if (flipped) startTimer(cardMs(current), onBackExpire);
+  }
+  document.getElementById("edit").addEventListener("click", function () { if (isEditing()) stopEdit(); else startEdit(); });
+
+  document.getElementById("undo").addEventListener("click", undo);
+  document.getElementById("delcard").addEventListener("click", deleteCurrent);
+
+  // ---- Scope control -------------------------------------------------------
+  // Switching scope changes which cards are in rotation, which changes the
+  // length ORDER_KEY is validated against -- so each scope keeps its own
+  // shuffle and its own round counter, and the switch is a reload rather than
+  // an in-place rebuild.  Progress is untouched: it is keyed on the card id
+  // under STORAGE_KEY, which no scope suffix touches.
+  (function wireScope() {
+    var box = document.getElementById("scope");
+    if (!box) return;
+    if (!HAS_KIND) { box.style.display = "none"; return; }
+
+    var counts = { nw: 0, sa: 0, all: 0 };
+    for (var i = 0; i < ALL_CARDS.length; i++) {
+      if (deleted[ALL_CARDS[i].id]) continue;
+      counts.all++;
+      if (ALL_CARDS[i].nw) counts.nw++;
+      if (ALL_CARDS[i].a) counts.sa++;
+    }
+
+    var links = box.querySelectorAll("a");
+    for (var j = 0; j < links.length; j++) {
+      (function (a) {
+        var s = a.getAttribute("data-scope");
+        a.innerHTML = a.textContent + '<span class="n">' + counts[s] + "</span>";
+        if (s === scope) a.className = "on";
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          if (s === scope) return;
+          if (!counts[s]) return;            // never strand the user on an empty rotation
+          try { localStorage.setItem(SCOPE_KEY, s); } catch (err) {}
+          location.reload();
+        });
+      })(links[j]);
+    }
+  })();
+
+  render();
+})();
+</script>
+</body>
+</html>
