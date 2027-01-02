@@ -283,7 +283,7 @@ function testView(c, sec) {
   h += `<div class="row"><div class="accents">${ACCENTS.map(a => `<button data-act="acc" data-ch="${a}" tabindex="-1">${a}</button>`).join('')}</div><span class="sp"></span>
     <span class="hint" id="wc"></span><span class="clk hint" id="clk"></span></div>
     <textarea id="ta" lang="fr" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Écrivez votre réponse ici…">${esc(d.text)}</textarea>`;
-  if (A && A.status === 'pending') h += `<div class="row"><span class="hint">Correcting your French on your Mac… usually under a minute.</span></div>`;
+  if (A && A.status === 'pending') h += `<div class="row"><span class="hint">Correcting your French on your Mac… two correctors, one after the other, usually 1 to 2 minutes.</span></div>`;
   else if (A && A.status === 'error') h += `<div class="row"><span class="err">The correction failed: ${esc(A.error || '')}</span></div>`;
   else if (R.down) h += `<div class="row"><span class="err">The correction service on your Mac did not answer (com.mpsamin.memorize-check, 127.0.0.1:8792). Your text is kept here.</span></div>`;
   h += `<div class="row"><button class="primary" data-act="send"${A && A.status === 'pending' ? ' disabled' : ''}>Correct my French (⌘/Ctrl + Enter)</button>
